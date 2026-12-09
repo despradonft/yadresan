@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>کد ورود یادرسان</title>
+<!-- Supabase Auth → Email Templates → Magic Link. Subject: «کد ورود یادرسان: {{ .Token }}». Same look as the reminder emails (supabase/functions/_shared/providers/email-resend.ts). -->
+<style>@font-face{font-family:Vazirmatn;src:url({{ .SiteURL }}/fonts/Vazirmatn-Variable.woff2) format('woff2');font-weight:100 900}
+@media (max-width:480px){.px{padding-left:20px!important;padding-right:20px!important}.code{font-size:30px!important;letter-spacing:8px!important}}</style></head>
+<body style="margin:0;padding:0;background:#f4f4f5;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">کد ورود شما {{ .Token }} است؛ تا یک ساعت معتبر است.&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f4f4f5"><tr><td align="center" style="padding:24px 12px 32px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
+<tr><td dir="rtl" align="right" style="padding:4px 4px 18px"><img src="{{ .SiteURL }}/brand/logo.png" width="97" height="32" alt="یادرسان" style="display:block;border:0;height:32px;width:97px;font:900 20px Vazirmatn,Tahoma,Arial,sans-serif;color:#ce2854"></td></tr>
+<tr><td style="background:#ffffff;border:1px solid #e4e4e7;border-radius:16px;overflow:hidden">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr><td class="px" dir="rtl" style="background:#ce2854;padding:26px 28px 24px;text-align:right">
+<div style="font:600 13px/1.6 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#fbd5df">ورود به حساب</div>
+<div style="font:800 25px/1.5 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#ffffff;margin:2px 0 0">کد ورود شما</div>
+</td></tr>
+<tr><td class="px" dir="rtl" style="padding:26px 28px 0;text-align:right;font:16px/2 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#3f3f46">این کد را در صفحه ورود یادرسان وارد کنید:</td></tr>
+<tr><td class="px" align="center" style="padding:16px 28px 0">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" dir="ltr" class="code" style="background:#fafafa;border:1px solid #e4e4e7;border-radius:12px;padding:18px 10px;-webkit-user-select:all;user-select:all;font:800 36px/1.2 'Courier New',Consolas,monospace;letter-spacing:12px;color:#18181b">{{ .Token }}</td></tr></table>
+<div style="margin:8px 0 0;font:13px/1.8 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#71717a">تا یک ساعت معتبر است</div></td></tr>
+<tr><td class="px" dir="rtl" style="padding:26px 28px 0;text-align:right">
+<div style="font:700 13px/1.6 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#ce2854;margin:0 0 8px">یا با یک ضربه وارد شوید</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#ce2854" style="border-radius:10px">
+<a href="{{ .ConfirmationURL }}" style="display:block;padding:14px 20px;font:700 16px/1.4 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#ffffff;text-decoration:none;border-radius:10px">ورود به یادرسان</a></td></tr></table>
+<div style="margin:8px 0 0;font:13px/1.8 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#71717a">دکمه فقط در همان مرورگری کار می‌کند که ورود را از آن خواسته‌اید. در اپ گوشی، کد بالا را وارد کنید.</div></td></tr>
+<tr><td class="px" dir="rtl" style="padding:24px 28px 28px;text-align:right"><div style="border-top:1px solid #e4e4e7;padding:16px 0 0;font:13px/1.9 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#71717a">درخواست ورود نداده‌اید؟ این ایمیل را نادیده بگیرید؛ بدون این کد کسی وارد حساب شما نمی‌شود. این کد را به هیچ‌کس، حتی پشتیبانی یادرسان، ندهید.</div></td></tr>
+</table></td></tr>
+<tr><td dir="rtl" style="padding:22px 16px 0;text-align:center;font:12px/2 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#71717a">
+<div style="font:700 13px/1.8 Vazirmatn,Tahoma,'Segoe UI',Arial,sans-serif;color:#3f3f46">یادرسان؛ هیچ روز مهمی از یادت نمی‌رود</div>
+<a href="{{ .SiteURL }}" style="color:#71717a;text-decoration:none">yadresan.ir</a></td></tr>
+</table></td></tr></table>
+</body></html>

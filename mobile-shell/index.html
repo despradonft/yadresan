@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>یادرسان</title>
+<style>
+body{margin:0;min-height:100vh;font-family:Vazirmatn,Tahoma,sans-serif;background:#fcfaf8;color:#2a1519}
+@media (prefers-color-scheme:dark){body{background:#1c1416;color:#f8f1e4}li{background:#2a1f21!important}}
+main{max-width:480px;margin:0 auto;padding:48px 20px 32px;text-align:center}
+img{width:64px;height:64px;border-radius:16px}
+h1{margin:10px 0 4px;font-size:24px;font-weight:900}h1 span{color:#ce2854}
+p{margin:0;opacity:.75}
+button{margin-top:16px;padding:10px 24px;border:0;border-radius:12px;background:#ce2854;color:#fff;font:inherit;font-size:16px}
+h2{margin:32px 0 10px;font-size:16px;text-align:start}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;text-align:start}
+li{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+li b{display:block;font-size:15px}li small{display:block;margin-top:2px;opacity:.7;font-size:13px}
+li time{display:block;margin-top:6px;color:#ce2854;font-size:12px;font-weight:700}
+</style></head>
+<body>
+<main>
+  <img src="icon.svg" alt="">
+  <h1><span>یاد</span>رسان</h1>
+  <p>اتصال به اینترنت برقرار نیست.</p>
+  <button onclick="retry()">تلاش دوباره</button>
+  <section id="soon" hidden>
+    <h2>یادآوری‌های پیش رو</h2>
+    <p style="text-align:start;font-size:13px">این‌ها روی همین گوشی ذخیره‌اند و بدون اینترنت هم سر وقت اعلان می‌شوند.</p>
+    <ul id="list" style="margin-top:10px"></ul>
+  </section>
+</main>
+<script>
+// Capacitor serves this page on the site's own address (…/index.html), so reloading it would only show it again:
+// go back to the site root instead, by hand or as soon as the connection returns.
+function retry() { location.href = "/"; }
+addEventListener("online", retry);
+
+// The phone already holds a year of reminders (src/components/pwa/phone-reminders.tsx): list the next ones offline.
+(async function () {
+  var ln = window.Capacitor && Capacitor.Plugins && Capacitor.Plugins.LocalNotifications;
+  if (!ln) return;
+  try {
+    var pending = (await ln.getPending()).notifications || [];
+    var now = Date.now();
+    var soon = pending
+      .map(function (n) { return { t: new Date(n.schedule && n.schedule.at).getTime(), n: n }; })
+      .filter(function (x) { return x.t > now; })
+      .sort(function (a, b) { return a.t - b.t; })
+      .slice(0, 30);
+    if (!soon.length) return;
+    var fmt = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+    var list = document.getElementById("list");
+    soon.forEach(function (x) {
+      var li = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = x.n.title || "";
+      var s = document.createElement("small"); s.textContent = x.n.body || "";
+      var tm = document.createElement("time"); tm.textContent = fmt.format(new Date(x.t));
+      li.append(b, s, tm);
+      list.append(li);
+    });
+    document.getElementById("soon").hidden = false;
+  } catch (e) { /* the list is a bonus; the page still works without it */ }
+})();
+</script>
+</body>
+</html>

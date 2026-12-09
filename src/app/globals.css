@@ -1,0 +1,172 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+  --color-celebrate: var(--celebrate);
+  --color-celebrate-foreground: var(--celebrate-foreground);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Neutral warm-white surfaces, one rose brand color; amber is reserved for celebration moments. */
+  --background: oklch(0.985 0.003 60);
+  --foreground: oklch(0.21 0.012 30);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.012 30);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.21 0.012 30);
+  --primary: oklch(0.56 0.2 12);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.962 0.005 30);
+  --secondary-foreground: oklch(0.25 0.012 30);
+  --muted: oklch(0.962 0.005 30);
+  --muted-foreground: oklch(0.49 0.012 30);
+  --accent: oklch(0.962 0.018 12);
+  --accent-foreground: oklch(0.42 0.15 12);
+  --destructive: oklch(0.55 0.21 27);
+  --border: oklch(0.915 0.005 30);
+  --input: oklch(0.885 0.006 30);
+  --ring: oklch(0.56 0.2 12);
+  --celebrate: oklch(0.82 0.14 78);
+  --celebrate-foreground: oklch(0.3 0.06 60);
+  --chart-1: oklch(0.56 0.2 12);
+  --chart-2: oklch(0.75 0.14 70);
+  --chart-3: oklch(0.58 0.09 200);
+  --chart-4: oklch(0.52 0.13 290);
+  --chart-5: oklch(0.62 0.12 150);
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: oklch(0.165 0.004 30);
+  --foreground: oklch(0.95 0.004 30);
+  --card: oklch(0.205 0.005 30);
+  --card-foreground: oklch(0.95 0.004 30);
+  --popover: oklch(0.225 0.005 30);
+  --popover-foreground: oklch(0.95 0.004 30);
+  --primary: oklch(0.7 0.17 12);
+  --primary-foreground: oklch(0.17 0.03 12);
+  --secondary: oklch(0.26 0.005 30);
+  --secondary-foreground: oklch(0.95 0.004 30);
+  --muted: oklch(0.255 0.005 30);
+  --muted-foreground: oklch(0.71 0.008 30);
+  --accent: oklch(0.27 0.035 12);
+  --accent-foreground: oklch(0.88 0.06 12);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.7 0.17 12);
+  --celebrate: oklch(0.82 0.14 78);
+  --celebrate-foreground: oklch(0.25 0.05 60);
+  --chart-1: oklch(0.7 0.17 12);
+  --chart-2: oklch(0.8 0.13 75);
+  --chart-3: oklch(0.72 0.09 200);
+  --chart-4: oklch(0.7 0.12 290);
+  --chart-5: oklch(0.74 0.11 150);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  /* Native controls (select popups, date pickers, scrollbars) follow the theme; without this a dark page
+     opens a light option list with the page's light text on it, unreadable until hovered. */
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  option, optgroup {
+    background-color: var(--popover);
+    color: var(--popover-foreground);
+  }
+  body {
+    @apply bg-background text-foreground;
+    /* App feel: no grey tap flash, no rubber-band pull on the page itself */
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+/* Digits in tables and countdowns keep their width */
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Plain family name for SVG greeting cards (next/font hashes its own family name) */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Display face for card headlines and names (OFL, public/fonts/Lalezar-OFL.txt). One weight only. */
+@font-face {
+  font-family: "Lalezar";
+  src: url("/fonts/Lalezar-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* Accent color chosen in the profile (data-accent on <html> and the app shell). One family at matching
+   lightness; anar (rose) is the brand default in :root. */
+[data-accent="firuzeh"] { --primary: oklch(0.5 0.09 200); --ring: oklch(0.5 0.09 200); }
+[data-accent="lajvard"] { --primary: oklch(0.5 0.15 265); --ring: oklch(0.5 0.15 265); }
+[data-accent="zafaran"] { --primary: oklch(0.52 0.13 50); --ring: oklch(0.52 0.13 50); }
+[data-accent="pesteh"] { --primary: oklch(0.5 0.12 145); --ring: oklch(0.5 0.12 145); }
+[data-accent="bademjan"] { --primary: oklch(0.5 0.16 320); --ring: oklch(0.5 0.16 320); }
+.dark [data-accent="firuzeh"], .dark[data-accent="firuzeh"] { --primary: oklch(0.74 0.1 200); --ring: oklch(0.74 0.1 200); }
+.dark [data-accent="lajvard"], .dark[data-accent="lajvard"] { --primary: oklch(0.74 0.12 265); --ring: oklch(0.74 0.12 265); }
+.dark [data-accent="zafaran"], .dark[data-accent="zafaran"] { --primary: oklch(0.78 0.13 65); --ring: oklch(0.78 0.13 65); }
+.dark [data-accent="pesteh"], .dark[data-accent="pesteh"] { --primary: oklch(0.76 0.13 145); --ring: oklch(0.76 0.13 145); }
+.dark [data-accent="bademjan"], .dark[data-accent="bademjan"] { --primary: oklch(0.74 0.13 320); --ring: oklch(0.74 0.13 320); }
+
+/* Calendar month loading bar (slides across, RTL-safe since it is symmetric). */
+@keyframes cal-load { from { transform: translateX(-120%); } to { transform: translateX(320%); } }
+
+/* Wish walls (/w, /r): pinning a note, the reveal stage and the story timer. */
+@keyframes pin { from { transform: translateY(40px) scale(.8) rotate(6deg); opacity: 0; } to { transform: rotate(-2deg); opacity: 1; } }
+@keyframes twinkle { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: .9; transform: scale(1); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes shine { from { transform: translateX(-130%) skewX(-18deg); } to { transform: translateX(230%) skewX(-18deg); } }
+@keyframes story-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pop-in { 0% { transform: scale(.3) rotate(-12deg); opacity: 0; } 60% { transform: scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); } }
+@keyframes rise-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes glow-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(206 40 84 / .55); } 50% { box-shadow: 0 0 0 14px rgb(206 40 84 / 0); } }
+@keyframes heart-burst { 0% { transform: scale(0); opacity: 0; } 15% { transform: scale(1.25); opacity: 1; } 30% { transform: scale(.95); } 70% { transform: scale(1); opacity: 1; } 100% { transform: translateY(-50px) scale(1.2); opacity: 0; } }
+
+/* keepsake print of a wish wall: keep the paper colours of the card and notes */
+@media print {
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
