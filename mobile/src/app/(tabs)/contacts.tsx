@@ -1,15 +1,15 @@
 import { router } from "expo-router";
 import { Plus, Search } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { FlatList, Pressable, RefreshControl, TextInput, View } from "react-native";
+import { FlatList, RefreshControl, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { normalizePersian } from "@/core/index.ts";
-import { useScreenData } from "~/lib/data";
+import { fa, useScreenData } from "~/lib/data";
 import { t } from "~/lib/i18n";
 import { loadPeople } from "~/lib/people";
 import { PersonRow } from "~/person-row";
-import { font, radius, useColors } from "~/theme";
-import { Chip, Loading, Notice, Row, T } from "~/ui";
+import { radius, space, useColors } from "~/theme";
+import { Chip, Field, IconButton, Loading, Notice, Row, T } from "~/ui";
 
 const FILTERS = {
   all: () => true,
@@ -31,30 +31,32 @@ export default function Contacts() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: c.bg }}>
-      <View style={{ padding: 16, paddingBottom: 8, gap: 12 }}>
+      <View style={{ paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md, gap: space.md }}>
         <Row style={{ justifyContent: "space-between" }}>
-          <T w="black" size={24}>{t.contacts.title}</T>
-          <Pressable accessibilityRole="button" accessibilityLabel={t.contacts.new} onPress={() => router.push("/contact/edit")}
-            style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.primary, alignItems: "center", justifyContent: "center" }}>
-            <Plus color={c.primaryText} size={22} />
-          </Pressable>
+          <View>
+            <T w="black" size={26}>{t.contacts.title}</T>
+            {data && <T size={13} color={c.mutedText}>{fa(data.people.length)} {t.dashboard.total}</T>}
+          </View>
+          <IconButton icon={Plus} label={t.contacts.new} onPress={() => router.push("/contact/edit")} />
         </Row>
-        <View style={{ justifyContent: "center" }}>
-          <TextInput value={q} onChangeText={setQ} placeholder={t.common.search} placeholderTextColor={c.mutedText} accessibilityLabel={t.common.search}
-            style={{ minHeight: 44, borderRadius: radius, borderWidth: 1, borderColor: c.input, backgroundColor: c.card, color: c.text, paddingStart: 40, paddingEnd: 12, fontFamily: font.regular, fontSize: 15, writingDirection: "rtl" }} />
-          <View style={{ position: "absolute", start: 12 }} pointerEvents="none"><Search color={c.mutedText} size={18} /></View>
-        </View>
-        <Row style={{ gap: 8 }}>
+        <Field icon={Search} value={q} onChangeText={setQ} placeholder={t.common.search} accessibilityLabel={t.common.search} returnKeyType="search" />
+        <Row style={{ gap: space.sm }}>
           {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((k) => <Chip key={k} label={t.contacts.filters[k]} on={filter === k} onPress={() => setFilter(k)} />)}
         </Row>
       </View>
       {!data ? (error ? <View style={{ padding: 16 }}><Notice text={error} /></View> : <Loading />) : (
         <FlatList
           data={list} keyExtractor={(p) => p.item.id}
-          contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
+          contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl * 2 }}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={c.primary} />}
-          ItemSeparatorComponent={() => <View style={{ height: 1, backgroundColor: c.border }} />}
-          renderItem={({ item: p }) => <PersonRow p={p} photo={p.item.avatar_path ? data.photos.get(p.item.avatar_path) : null} />}
+          // rows join into one rounded group, like the dashboard's lists
+          renderItem={({ item: p, index }) => (
+            <View style={{ backgroundColor: c.card, borderColor: c.border, borderLeftWidth: 1, borderRightWidth: 1, borderTopWidth: index === 0 ? 1 : 0, borderBottomWidth: index === list.length - 1 ? 1 : 0,
+              borderTopLeftRadius: index === 0 ? radius + 6 : 0, borderTopRightRadius: index === 0 ? radius + 6 : 0,
+              borderBottomLeftRadius: index === list.length - 1 ? radius + 6 : 0, borderBottomRightRadius: index === list.length - 1 ? radius + 6 : 0, overflow: "hidden" }}>
+              <PersonRow first={index === 0} p={p} photo={p.item.avatar_path ? data.photos.get(p.item.avatar_path) : null} />
+            </View>
+          )}
           ListEmptyComponent={<T color={c.mutedText} style={{ textAlign: "center", paddingVertical: 40 }}>{t.contacts.empty}</T>}
         />
       )}

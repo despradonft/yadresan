@@ -1,6 +1,8 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { Gift, NotebookPen, Phone, UserRound } from "lucide-react-native";
+import { useEffect, useState, type ReactNode } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { gregorianToJalali, normalizeIranMobile } from "@/core/index.ts";
 import { maxDayOf } from "@/lib/format";
 import * as contacts from "@/services/contacts.service";
@@ -9,8 +11,8 @@ import { fa, getProfile, today } from "~/lib/data";
 import { t } from "~/lib/i18n";
 import { syncReminders } from "~/lib/reminders";
 import { supabase } from "~/lib/supabase";
-import { useColors } from "~/theme";
-import { Button, Chip, Field, Loading, Notice, Row, T } from "~/ui";
+import { radius, space, useColors } from "~/theme";
+import { Button, Card, Chip, Field, Loading, Notice, Row, SectionTitle, Segmented, T } from "~/ui";
 
 const latin = (s: string) => s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 const orNull = (s: string) => s.trim() || null;
@@ -19,6 +21,7 @@ type Form = { full_name: string; nickname: string; gender: Gender; relation: Rel
 
 export default function EditContact() {
   const c = useColors();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const [f, setF] = useState<Form | null>(null);
   const [busy, setBusy] = useState(false);
@@ -75,45 +78,63 @@ export default function EditContact() {
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Stack.Screen options={{ title: id ? t.common.edit : t.contacts.new }} />
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
-        <Field label={t.contacts.fullName} value={f.full_name} onChangeText={(v) => set("full_name", v)} maxLength={120} autoFocus={!id} />
-        <Field label={`${t.contacts.nickname} (${t.common.optional})`} value={f.nickname} onChangeText={(v) => set("nickname", v)} maxLength={60} />
+      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2 }} keyboardShouldPersistTaps="handled">
+        <Section title={t.contacts.basics}>
+          <Field icon={UserRound} label={t.contacts.fullName} value={f.full_name} onChangeText={(v) => set("full_name", v)} maxLength={120} autoFocus={!id} />
+          <Field label={`${t.contacts.nickname} (${t.common.optional})`} value={f.nickname} onChangeText={(v) => set("nickname", v)} maxLength={60} />
+          <Segmented value={f.gender} onChange={(g) => set("gender", g)} options={GENDERS.map((g) => ({ key: g, label: t.genders[g] }))} />
+        </Section>
 
-        <View style={{ gap: 8 }}>
-          <T w="medium" size={14}>{t.contacts.birthDate}</T>
-          <Row style={{ gap: 8 }}>
-            {(["jalali", "gregorian"] as const).map((k) => <Chip key={k} label={t.calendars[k]} on={f.birth_calendar === k} onPress={() => set("birth_calendar", k)} />)}
-          </Row>
+        <Section title={t.contacts.birthDate}>
+          <Segmented value={f.birth_calendar} onChange={(k) => set("birth_calendar", k)} options={(["jalali", "gregorian"] as const).map((k) => ({ key: k, label: t.calendars[k] }))} />
           <Row style={{ alignItems: "flex-start" }}>
-            <View style={{ flex: 1 }}><Field label={t.contacts.day} value={f.day} onChangeText={(v) => set("day", v)} keyboardType="number-pad" maxLength={2} ltr /></View>
-            <View style={{ flex: 1.4 }}><Field label={`${t.contacts.year} (${t.common.optional})`} value={f.year} onChangeText={(v) => set("year", v)} keyboardType="number-pad" maxLength={4} ltr placeholder={f.birth_calendar === "jalali" ? fa(1370) : "1991"} /></View>
+            <View style={{ flex: 1 }}><Field label={t.contacts.day} value={f.day} onChangeText={(v) => set("day", v)} keyboardType="number-pad" maxLength={2} ltr placeholder={fa(14)} /></View>
+            <View style={{ flex: 1.5 }}><Field label={`${t.contacts.year} (${t.common.optional})`} value={f.year} onChangeText={(v) => set("year", v)} keyboardType="number-pad" maxLength={4} ltr placeholder={f.birth_calendar === "jalali" ? fa(1370) : fa(1991)} /></View>
           </Row>
-          <T size={14} w="medium">{t.contacts.month}</T>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {months.map((m, i) => <Chip key={m} label={m} on={f.month === i + 1} onPress={() => set("month", i + 1)} />)}
+          <T w="medium" size={13} color={c.mutedText}>{t.contacts.month}</T>
+          {/* three equal columns: the twelve months read as a calendar, not a cloud of chips */}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", marginHorizontal: -4 }}>
+            {months.map((m, i) => {
+              const on = f.month === i + 1;
+              return (
+                <View key={m} style={{ width: "33.333%", padding: 4 }}>
+                  <Pressable onPress={() => set("month", i + 1)} accessibilityRole="button" accessibilityState={{ selected: on }}
+                    style={({ pressed }) => ({ height: 44, borderRadius: radius - 2, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: on ? c.primary : c.border, backgroundColor: on ? c.primary : pressed ? c.muted : c.field })}>
+                    <T w={on ? "bold" : "medium"} size={14} color={on ? c.primaryText : c.text}>{m}</T>
+                  </Pressable>
+                </View>
+              );
+            })}
           </View>
-        </View>
+        </Section>
 
-        <View style={{ gap: 8 }}>
-          <T w="medium" size={14}>{t.contacts.relation}</T>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        <Section title={t.contacts.relation}>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm }}>
             {RELATIONS.map((r) => <Chip key={r} label={t.relations[r]} on={f.relation === r} onPress={() => set("relation", r)} />)}
           </View>
-        </View>
-        <View style={{ gap: 8 }}>
-          <T w="medium" size={14}>{t.contacts.gender}</T>
-          <Row style={{ gap: 8, flexWrap: "wrap" }}>
-            {GENDERS.map((g) => <Chip key={g} label={t.genders[g]} on={f.gender === g} onPress={() => set("gender", g)} />)}
-          </Row>
-        </View>
+        </Section>
 
-        <Field label={`${t.contacts.phone} (${t.common.optional})`} value={f.phone} onChangeText={(v) => set("phone", v)} keyboardType="phone-pad" ltr placeholder="0912 123 4567" />
-        <Field label={t.contacts.giftIdeas} value={f.gift_ideas} onChangeText={(v) => set("gift_ideas", v)} multiline maxLength={4000} />
-        <Field label={t.contacts.notes} value={f.notes} onChangeText={(v) => set("notes", v)} multiline maxLength={4000} />
+        <Section title={t.contacts.contactInfo}>
+          <Field icon={Phone} label={`${t.contacts.phone} (${t.common.optional})`} value={f.phone} onChangeText={(v) => set("phone", v)} keyboardType="phone-pad" ltr placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" />
+          <Field icon={Gift} label={t.contacts.giftIdeas} value={f.gift_ideas} onChangeText={(v) => set("gift_ideas", v)} multiline maxLength={4000} />
+          <Field icon={NotebookPen} label={t.contacts.notes} value={f.notes} onChangeText={(v) => set("notes", v)} multiline maxLength={4000} />
+        </Section>
+      </ScrollView>
 
+      {/* save stays in reach however long the form scrolls */}
+      <View style={{ paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.md + insets.bottom, gap: space.sm, backgroundColor: c.card, borderTopWidth: 1, borderColor: c.border }}>
         <Notice text={err} />
         <Button title={t.common.save} loading={busy} onPress={save} />
-      </ScrollView>
+      </View>
     </KeyboardAvoidingView>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={{ gap: space.sm }}>
+      <SectionTitle>{title}</SectionTitle>
+      <Card>{children}</Card>
+    </View>
   );
 }

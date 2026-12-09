@@ -1,11 +1,12 @@
-import { useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { ArrowRight, Cake, Eye, EyeOff, LockKeyhole, Mail, MailCheck, UserRound } from "lucide-react-native";
+import { useRef, useState } from "react";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WEB_URL } from "~/lib/config";
 import { t } from "~/lib/i18n";
 import { supabase } from "~/lib/supabase";
-import { BRAND, useColors } from "~/theme";
-import { Button, Card, Field, Notice, T } from "~/ui";
+import { BRAND, font, radius, space, useColors, useElevation } from "~/theme";
+import { Button, Field, Notice, Segmented, T, type TextInputRef } from "~/ui";
 
 type AuthErr = { status?: number; code?: string; message: string };
 // same wording as the website's login (src/app/login/actions.ts)
@@ -19,25 +20,29 @@ function authError(e: AuthErr) {
 }
 const okEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 const latinDigits = (s: string) => s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/\D/g, "");
+const FA = "۰۱۲۳۴۵۶۷۸۹";
 
 export default function Login() {
   const c = useColors();
+  const lift = useElevation();
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [step, setStep] = useState<"form" | "code">("form");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"submit" | "code" | null>(null);
   const [msg, setMsg] = useState<{ text: string; tone: "error" | "ok" } | null>(null);
+  const pwRef = useRef<TextInputRef>(null);
 
-  async function run(fn: () => Promise<void>) {
-    setBusy(true); setMsg(null);
-    try { await fn(); } finally { setBusy(false); }
+  async function run(kind: "submit" | "code", fn: () => Promise<void>) {
+    setBusy(kind); setMsg(null);
+    try { await fn(); } finally { setBusy(null); }
   }
   const mail = email.trim().toLowerCase();
 
-  const submit = () => run(async () => {
+  const submit = () => run("submit", async () => {
     if (!okEmail(mail)) return setMsg({ text: t.auth.badEmail, tone: "error" });
     if (password.length < 8) return setMsg({ text: t.auth.shortPassword, tone: "error" });
     if (mode === "login") {
@@ -53,14 +58,14 @@ export default function Login() {
     if (!data.session) setMsg({ text: t.auth.confirmEmail, tone: "ok" });
   });
 
-  const sendCode = () => run(async () => {
+  const sendCode = () => run("code", async () => {
     if (!okEmail(mail)) return setMsg({ text: t.auth.badEmail, tone: "error" });
     const { error } = await supabase.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: `${WEB_URL}/auth/callback`, data: { locale: "fa" } } });
     if (error) return setMsg({ text: authError(error), tone: "error" });
     setCode(""); setStep("code");
   });
 
-  const verify = (value = code) => run(async () => {
+  const verify = (value = code) => run("submit", async () => {
     const token = latinDigits(value);
     if (!/^\d{6,10}$/.test(token)) return setMsg({ text: t.auth.badCode, tone: "error" });
     const { error } = await supabase.auth.verifyOtp({ email: mail, token, type: "email" });
@@ -68,55 +73,105 @@ export default function Login() {
   });
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={["bottom"]}>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1 }}>
-          <SafeAreaView edges={["top"]} style={{ backgroundColor: BRAND, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, paddingHorizontal: 24, paddingBottom: 36, paddingTop: 28 }}>
-            <T w="display" size={44} color="#fff">{t.appName}</T>
-            <T size={16} color="rgba(255,255,255,0.88)">{t.tagline}</T>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingBottom: space.xxl }}>
+          {/* brand band: flat rose, the one place the app wears its color in full */}
+          <SafeAreaView edges={["top"]} style={{ backgroundColor: BRAND, paddingHorizontal: 24, paddingBottom: 76 }}>
+            <View style={{ paddingTop: space.xxl, gap: space.md, alignItems: "flex-start" }}>
+              <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" }}>
+                <Cake color={BRAND} size={28} strokeWidth={2} />
+              </View>
+              <View>
+                <T w="display" size={40} color="#fff">{t.appName}</T>
+                <T size={15} color="rgba(255,255,255,0.86)">{t.tagline}</T>
+              </View>
+            </View>
           </SafeAreaView>
 
-          <View style={{ padding: 20, gap: 16, marginTop: -20 }}>
-            <Card style={{ padding: 18, gap: 14 }}>
-              {step === "code" ? (
-                <>
-                  <T w="bold" size={20}>{t.auth.codeTitle}</T>
-                  <T color={c.mutedText}>{t.auth.codeSent.replace("{email}", mail)}</T>
+          <View style={[{ marginTop: -44, marginHorizontal: space.lg, backgroundColor: c.card, borderRadius: 26, borderWidth: 1, borderColor: c.border, padding: space.xl, gap: space.lg }, lift]}>
+            {step === "code" ? (
+              <>
+                <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
+                  <MailCheck color={c.accentText} size={26} />
+                </View>
+                <View style={{ gap: 4 }}>
+                  <T w="black" size={22}>{t.auth.codeTitle}</T>
+                  <T size={14} color={c.mutedText}>{t.auth.codeSent.replace("{email}", mail)}</T>
+                </View>
+                <CodeBoxes value={code} onChange={(v) => { setCode(v); setMsg(null); if (v.length === 6) verify(v); }} error={msg?.tone === "error"} />
+                <Notice text={msg?.text} tone={msg?.tone} />
+                <Button title={t.auth.verify} loading={busy === "submit"} disabled={code.length < 6} onPress={() => verify()} />
+                <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                  <Button compact variant="ghost" icon={ArrowRight} title={t.auth.changeEmail} onPress={() => { setStep("form"); setMsg(null); }} />
+                  <Button compact variant="ghost" title={t.auth.resend} loading={busy === "code"} onPress={sendCode} />
+                </View>
+              </>
+            ) : (
+              <>
+                <View style={{ gap: 4 }}>
+                  <T w="black" size={22}>{mode === "login" ? t.auth.welcomeBack : t.auth.signup}</T>
+                  <T size={14} color={c.mutedText}>{t.auth.loginLead}</T>
+                </View>
+                <Segmented value={mode} onChange={(m) => { setMode(m); setMsg(null); }} options={[{ key: "login", label: t.auth.login }, { key: "signup", label: t.auth.signup }]} />
+                <View style={{ gap: space.md }}>
+                  {mode === "signup" && <Field icon={UserRound} placeholder={t.auth.name} accessibilityLabel={t.auth.name} value={name} onChangeText={setName} autoComplete="name" maxLength={100} returnKeyType="next" />}
+                  <Field icon={Mail} placeholder={t.auth.email} accessibilityLabel={t.auth.email} value={email} onChangeText={setEmail} ltr keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress"
+                    returnKeyType="next" onSubmitEditing={() => pwRef.current?.focus()} />
                   <Field
-                    value={code} ltr autoFocus keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={10}
-                    placeholder="------" style={{ fontSize: 24, letterSpacing: 8, textAlign: "center", minHeight: 56 }} accessibilityLabel={t.auth.code}
-                    onChangeText={(v) => { setCode(v); if (latinDigits(v).length === 6) verify(v); }}
-                  />
-                  <Notice text={msg?.text} tone={msg?.tone} />
-                  <Button title={t.auth.verify} loading={busy} onPress={() => verify()} />
-                  <Button title={t.auth.changeEmail} variant="ghost" onPress={() => { setStep("form"); setMsg(null); }} />
-                  <Button title={t.auth.resend} variant="ghost" disabled={busy} onPress={sendCode} />
-                </>
-              ) : (
-                <>
-                  <View style={{ flexDirection: "row", backgroundColor: c.muted, borderRadius: 12, padding: 4 }}>
-                    {(["login", "signup"] as const).map((m) => (
-                      <Pressable key={m} accessibilityRole="tab" accessibilityState={{ selected: mode === m }} onPress={() => { setMode(m); setMsg(null); }}
-                        style={{ flex: 1, minHeight: 40, alignItems: "center", justifyContent: "center", borderRadius: 9, backgroundColor: mode === m ? c.card : "transparent" }}>
-                        <T w={mode === m ? "bold" : "medium"} color={mode === m ? c.text : c.mutedText}>{t.auth[m]}</T>
+                    ref={pwRef} icon={LockKeyhole} placeholder={t.auth.password} accessibilityLabel={t.auth.password} value={password} onChangeText={setPassword} ltr secureTextEntry={!showPw}
+                    autoComplete={mode === "login" ? "current-password" : "new-password"} hint={mode === "signup" ? t.auth.passwordHint : undefined} returnKeyType="go" onSubmitEditing={submit}
+                    trailing={
+                      <Pressable onPress={() => setShowPw((v) => !v)} hitSlop={10} accessibilityRole="button" accessibilityLabel={showPw ? t.auth.hidePassword : t.auth.showPassword}>
+                        {showPw ? <EyeOff color={c.mutedText} size={18} /> : <Eye color={c.mutedText} size={18} />}
                       </Pressable>
-                    ))}
-                  </View>
-                  {mode === "signup" && <Field label={t.auth.name} value={name} onChangeText={setName} autoComplete="name" maxLength={100} />}
-                  <Field label={t.auth.email} value={email} onChangeText={setEmail} ltr keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" />
-                  <Field label={t.auth.password} value={password} onChangeText={setPassword} ltr secureTextEntry autoComplete={mode === "login" ? "current-password" : "new-password"}
-                    hint={mode === "signup" ? t.auth.passwordHint : undefined} onSubmitEditing={submit} />
-                  <Notice text={msg?.text} tone={msg?.tone} />
-                  <Button title={t.auth[mode]} loading={busy} onPress={submit} />
-                  <View style={{ height: 1, backgroundColor: c.border, marginVertical: 4 }} />
-                  <T size={13} color={c.mutedText} style={{ textAlign: "center" }}>{t.auth.orMagic}</T>
-                  <Button title={t.auth.sendCode} variant="outline" disabled={busy} onPress={sendCode} />
-                </>
-              )}
-            </Card>
+                    }
+                  />
+                </View>
+                <Notice text={msg?.text} tone={msg?.tone} />
+                <Button title={t.auth[mode]} loading={busy === "submit"} onPress={submit} />
+
+                <View style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+                  <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
+                  <T size={12} color={c.mutedText}>{t.auth.orMagic}</T>
+                  <View style={{ flex: 1, height: 1, backgroundColor: c.border }} />
+                </View>
+                <Button title={t.auth.sendCode} variant="outline" icon={Mail} loading={busy === "code"} onPress={sendCode} />
+              </>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
+  );
+}
+
+/** Six boxes over one hidden input: paste, autofill and the keyboard all keep working. */
+function CodeBoxes({ value, onChange, error }: { value: string; onChange: (v: string) => void; error?: boolean }) {
+  const c = useColors();
+  const input = useRef<TextInputRef>(null);
+  const [focus, setFocus] = useState(true);
+  return (
+    <Pressable onPress={() => input.current?.focus()} accessibilityLabel={t.auth.code} style={{ direction: "ltr" }}>
+      <View style={{ flexDirection: "row", gap: space.sm, justifyContent: "center" }}>
+        {Array.from({ length: 6 }, (_, i) => {
+          const ch = value[i];
+          const active = focus && i === Math.min(value.length, 5);
+          return (
+            <View key={i} style={{
+              flex: 1, maxWidth: 52, height: 58, borderRadius: radius, alignItems: "center", justifyContent: "center",
+              borderWidth: active || error ? 1.5 : 1, borderColor: error ? c.danger : active ? c.primary : c.input, backgroundColor: active ? c.card : c.field,
+            }}>
+              <T w="bold" size={24}>{ch ? FA[Number(ch)] : ""}</T>
+            </View>
+          );
+        })}
+      </View>
+      <TextInput
+        ref={input} value={value} autoFocus maxLength={6} keyboardType="number-pad" textContentType="oneTimeCode" autoComplete="one-time-code"
+        onChangeText={(v) => onChange(latinDigits(v).slice(0, 6))} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} caretHidden
+        style={{ position: "absolute", inset: 0, opacity: 0, fontFamily: font.regular }}
+      />
+    </Pressable>
   );
 }
