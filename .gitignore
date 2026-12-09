@@ -54,3 +54,9 @@ supabase/.temp/
 .claude/settings.local.json
 # Supabase CLI local state
 supabase/.branches/
+
+# native app (mobile/)
+node_modules/
+.expo/
+mobile/android/
+mobile/ios/

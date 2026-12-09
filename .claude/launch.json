@@ -33,6 +33,41 @@
         "require('http').createServer((q,r)=>{const f=require('path').join('docs/email-preview',require('path').basename(decodeURIComponent(q.url))||'email-reminder.html');require('fs').readFile(f,(e,b)=>{r.writeHead(e?404:200,{'content-type':'text/html; charset=utf-8'});r.end(e?'not found':b)})}).listen(3010)"
       ],
       "port": 3010
+    },
+    {
+      "name": "mobile-web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "mobile",
+        "run",
+        "web",
+        "--",
+        "--port",
+        "8081"
+      ],
+      "env": {
+        "BROWSER": "none"
+      },
+      "port": 8081
+    },
+    {
+      "name": "mobile-demo",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "mobile",
+        "run",
+        "web",
+        "--",
+        "--port",
+        "8082"
+      ],
+      "env": {
+        "EXPO_PUBLIC_DEMO": "1",
+        "BROWSER": "none"
+      },
+      "port": 8082
     }
   ]
 }
