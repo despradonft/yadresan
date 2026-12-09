@@ -2,7 +2,6 @@
 import { Eye, EyeOff } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { Field, SubmitButton } from "@/components/form";
-import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
@@ -40,7 +39,7 @@ function EmailForms() {
   const [codeState, codeAction] = useActionState(verifyEmailCode, {});
   // one email for all three forms: typed once, it is already in the magic-link box when the password is forgotten
   const [email, setEmail] = useState("");
-  const magicRef = useRef<HTMLInputElement>(null);
+  const magicForm = useRef<HTMLFormElement>(null);
   const emailInput = (id: string) => (
     <Input
       id={id} name="email" type="email" required autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} dir="ltr"
@@ -49,13 +48,12 @@ function EmailForms() {
   );
 
   return (
-    <Card className="shadow-none ring-0">
-      <CardContent className="grid gap-5 px-0">
-        <div role="tablist" className="grid grid-cols-2 rounded-lg bg-muted p-1 text-sm">
+    <div className="grid gap-5">
+        <div role="tablist" className="grid grid-cols-2 rounded-xl bg-muted p-1 text-sm">
           {(["login", "signup"] as const).map((m) => (
             <button
               key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-              className={cn("rounded-md py-2 text-muted-foreground transition-colors", mode === m && "bg-background font-semibold text-foreground shadow-sm")}
+              className={cn("h-9 rounded-lg text-muted-foreground transition-colors hover:text-foreground", mode === m && "bg-card font-semibold text-foreground shadow-sm")}
             >
               {t.auth[m]}
             </button>
@@ -67,8 +65,8 @@ function EmailForms() {
             <Field label={t.auth.email} htmlFor="email">{emailInput("email")}</Field>
             <Field label={t.auth.password} htmlFor="password"><PasswordInput id="password" autoComplete="current-password" /></Field>
             <Status state={loginState} />
-            <SubmitButton className="h-10 w-full">{t.auth.login}</SubmitButton>
-            <button type="button" onClick={() => magicRef.current?.focus()} className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+            <SubmitButton className="h-11 w-full text-base">{t.auth.login}</SubmitButton>
+            <button type="button" onClick={() => magicForm.current?.requestSubmit()} className="text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
               {t.auth.forgot}
             </button>
           </form>
@@ -81,25 +79,16 @@ function EmailForms() {
               <span id="spassword-hint" className="text-xs text-muted-foreground">{t.auth.passwordHint}</span>
             </Field>
             <Status state={signupState} />
-            <SubmitButton className="h-10 w-full">{t.auth.signup}</SubmitButton>
+            <SubmitButton className="h-11 w-full text-base">{t.auth.signup}</SubmitButton>
           </form>
         )}
 
-        <p className="text-center text-sm text-muted-foreground">
-          {mode === "login" ? t.auth.noAccount : t.auth.haveAccount}{" "}
-          <button type="button" onClick={() => setMode(mode === "login" ? "signup" : "login")} className="font-medium text-primary hover:underline">
-            {t.auth[mode === "login" ? "signup" : "login"]}
-          </button>
-        </p>
-
-        <div className="grid gap-2 border-t pt-4">
-          <p className="text-center text-xs text-muted-foreground">{t.auth.orMagic}</p>
-          <form action={magicAction} className="flex gap-2">
-            <Input
-              ref={magicRef} name="email" type="email" required inputMode="email" autoCapitalize="none" spellCheck={false}
-              placeholder={t.auth.email} dir="ltr" aria-label={t.auth.email} value={email} onChange={(e) => setEmail(e.target.value.trim())}
-            />
-            <SubmitButton variant="outline">{t.auth.magicLink}</SubmitButton>
+        <div className="grid gap-3">
+          <p className="flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />{t.auth.orMagic}<span className="h-px flex-1 bg-border" /></p>
+          {/* uses the email typed above; the action rejects an empty one with badEmail */}
+          <form ref={magicForm} action={magicAction}>
+            <input type="hidden" name="email" value={email} />
+            <SubmitButton variant="outline" className="h-11 w-full">{t.auth.magicLink}</SubmitButton>
           </form>
           <Status state={magicState} />
           {magicState.step === "code" && (
@@ -117,8 +106,7 @@ function EmailForms() {
             </form>
           )}
         </div>
-      </CardContent>
-    </Card>
+    </div>
   );
 }
 

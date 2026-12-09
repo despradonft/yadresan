@@ -19,6 +19,7 @@ const fa = {
     terms: "با ورود، شرایط استفاده و حریم خصوصی را می‌پذیرید.",
     heroTitle: "هیچ تولدی از قلم نمی‌افتد", heroLead: "یادآوری به‌موقع، همراه با متن و کارت تبریک آماده برای هر نفر.",
     feature1: "تقویم شمسی و قمری دقیق", feature2: "اعلان روی گوشی و ایمیل، درست سر وقت", feature3: "کارت تبریک حرفه‌ای با نام هر نفر", heroFoot: "ساخته‌شده برای تقویم و فرهنگ ایرانی؛ از نوروز تا یلدا و جشن‌های باستانی.",
+    previewTitle: "تولدهای نزدیک", previewIn: "{n} روز دیگر", previewAge: "{n} ساله می‌شود",
   },
   profile: {
     title: "حساب من", welcomeTitle: "به یادرسان خوش آمدید", welcomeLead: "پروفایلتان را در چند ثانیه بسازید؛ نامتان در متن تبریک‌ها و کارت‌ها می‌آید.",
@@ -192,6 +193,7 @@ const en: Dict = {
     terms: "By signing in you accept the terms and privacy policy.",
     heroTitle: "Never miss a birthday", heroLead: "Timely reminders with a ready greeting text and card for everyone.",
     feature1: "Accurate Jalali and lunar calendars", feature2: "Phone notifications and email, right on time", feature3: "Professional cards with each name", heroFoot: "Made for the Iranian calendar and culture, from Nowruz to Yalda and the ancient festivals.",
+    previewTitle: "Upcoming birthdays", previewIn: "in {n} days", previewAge: "turns {n}",
   },
   profile: {
     title: "My account", welcomeTitle: "Welcome", welcomeLead: "Set up your profile in a few seconds; your name appears in greetings and cards.",
