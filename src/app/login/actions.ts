@@ -10,8 +10,11 @@ import { SMS_ENABLED } from "@/types/domain";
 const creds = z.object({ email: z.email().max(254), password: z.string().min(8).max(72) });
 
 async function origin() {
+  // the address the user is actually on (vercel.app before the domain is connected); Supabase only
+  // redirects to allow-listed URLs, so a forged Host header cannot send the link elsewhere
   const h = await headers();
-  return process.env.NEXT_PUBLIC_APP_URL ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  return host ? `${h.get("x-forwarded-proto") ?? "https"}://${host}` : process.env.NEXT_PUBLIC_APP_URL!;
 }
 
 type Dict = Awaited<ReturnType<typeof getDict>>["t"];
@@ -34,7 +37,12 @@ export async function signIn(_: AuthState, fd: FormData): Promise<AuthState> {
   if (!parsed.success) return { error: t.auth.invalid, email };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { error: t.auth.invalid, email };
+  if (error) {
+    if (error.code === "email_not_confirmed") return { error: t.auth.notConfirmed, email };
+    if (error.code === "invalid_credentials") return { error: t.auth.invalid, email };
+    console.error("signIn failed", error.status, error.code, error.message);
+    return { error: authError(error, t), email };
+  }
   redirect("/dashboard");
 }
 
