@@ -51,9 +51,9 @@ export default async function WishPage({ params }: Props) {
   const heading = name(t.walls.occasions[wall.occasion].heading);
   const shareText = t.walls.shareText.replace("{heading}", heading).replace("{emoji}", look.emoji);
   return (
-    <main className="min-h-dvh bg-[#160d13] text-white">
+    <main className="min-h-dvh bg-[#131012] text-white">
       <Hero wall={wall} bg={bg} />
-      <div className="relative z-10 mx-auto -mt-10 grid max-w-lg gap-4 px-4 pb-16">
+      <div className="relative z-10 mx-auto grid max-w-lg gap-4 px-4 pb-16">
         {!revealed && (
           <p className="flex items-center justify-center gap-1.5 text-center text-sm text-white/70">
             <Lock className="size-3.5" /> {name(t.walls.secret)}
@@ -63,7 +63,7 @@ export default async function WishPage({ params }: Props) {
           <div className="flex items-center justify-center gap-2 text-sm text-white/80">
             <div className="flex -space-x-2 rtl:space-x-reverse">
               {authors.slice(0, 5).map((a, i) => (
-                <span key={a} className="grid size-7 place-items-center rounded-full border-2 border-[#160d13] text-xs font-bold" style={{ background: AVATAR[i % AVATAR.length] }}>{[...a][0]}</span>
+                <span key={a} className="grid size-7 place-items-center rounded-full border-2 border-[#131012] text-xs font-bold" style={{ background: AVATAR[i % AVATAR.length] }}>{[...a][0]}</span>
               ))}
             </div>
             {t.walls.sub.replace("{n}", num(authors.length, locale))}
@@ -102,18 +102,39 @@ const AVATAR = ["#ce2854", "#e08a1e", "#2f9e8f", "#5b6cf0", "#a04ad0"];
 
 function Hero({ wall, bg }: { wall: WishWall; bg: string | null }) {
   return (
-    <header className="relative h-[46dvh] min-h-72 overflow-hidden">
-      {bg && <img src={bg} alt="" className="absolute inset-0 size-full scale-110 object-cover opacity-60 blur-[2px]" />}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-[#160d13]/40 to-[#160d13]" />
-      <div className="relative grid h-full place-content-center gap-2 px-6 text-center">
-        <img src={stickerSrc(OCCASION_LOOK[wall.occasion].sticker)} alt="" className="mx-auto size-20 drop-shadow-xl motion-safe:animate-[float_3s_ease-in-out_infinite]" />
-        <h1 className="font-[Lalezar] text-5xl leading-tight drop-shadow-lg sm:text-6xl">{wall.honoree}</h1>
+    <header className="relative overflow-hidden px-6 pt-10 pb-8 text-center">
+      <Shamseh className="pointer-events-none absolute top-[-9rem] left-1/2 w-[46rem] max-w-none -translate-x-1/2 text-white/[0.07] motion-safe:animate-[spin_240s_linear_infinite]" />
+      {/* the wall's card, crisp and pinned up like a real one, instead of a blurred backdrop */}
+      <div className="relative mx-auto w-52 sm:w-60">
+        {bg
+          ? <img src={bg} alt="" width={1080} height={1350} className="aspect-[4/5] w-full -rotate-3 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-white/10" />
+          : <div className="aspect-[4/5] w-full -rotate-3 rounded-2xl bg-[#ce2854] shadow-2xl shadow-black/60" />}
+        <img src={stickerSrc(OCCASION_LOOK[wall.occasion].sticker)} alt="" className="absolute -end-8 -bottom-6 size-20 drop-shadow-xl motion-safe:animate-[float_3s_ease-in-out_infinite]" />
       </div>
+      <h1 className="relative mt-8 font-[Lalezar] text-5xl leading-tight sm:text-6xl">{wall.honoree}</h1>
     </header>
+  );
+}
+
+/** Persian sun medallion (shamseh) drawn in hairlines: two 16-point star rings and a petal band. */
+function Shamseh({ className }: { className?: string }) {
+  const star = (n: number, r1: number, r2: number) =>
+    Array.from({ length: n * 2 }, (_, i) => {
+      const a = (Math.PI * i) / n, r = i % 2 ? r2 : r1;
+      return `${(200 + r * Math.sin(a)).toFixed(1)},${(200 - r * Math.cos(a)).toFixed(1)}`;
+    }).join(" ");
+  return (
+    <svg viewBox="0 0 400 400" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth="0.8">
+      {[196, 150, 70, 34].map((r) => <circle key={r} cx="200" cy="200" r={r} />)}
+      <polygon points={star(16, 190, 156)} />
+      <polygon points={star(16, 146, 112)} />
+      <polygon points={star(8, 66, 40)} />
+      {Array.from({ length: 24 }, (_, i) => <ellipse key={i} cx="200" cy="110" rx="9" ry="34" transform={`rotate(${i * 15} 200 200)`} />)}
+    </svg>
   );
 }
 
 function Gone({ text, inline }: { text: string; inline?: boolean }) {
   const box = <p className="rounded-2xl border border-white/15 bg-white/5 p-6 text-center text-white/80">{text}</p>;
-  return inline ? box : <main className="grid min-h-dvh place-items-center bg-[#160d13] p-6">{box}</main>;
+  return inline ? box : <main className="grid min-h-dvh place-items-center bg-[#131012] p-6">{box}</main>;
 }
