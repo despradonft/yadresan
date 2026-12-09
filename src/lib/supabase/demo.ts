@@ -236,6 +236,7 @@ export function demoClient() {
     rpc,
     auth: {
       getUser: () => done({ user: USER }),
+      getClaims: () => done({ claims: { sub: USER.id, email: USER.email } }),
       signOut: () => done(),
       signInWithPassword: () => done({ user: USER }),
       signInWithOtp: () => done(),

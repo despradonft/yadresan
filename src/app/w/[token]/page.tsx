@@ -105,10 +105,13 @@ function Hero({ wall, bg }: { wall: WishWall; bg: string | null }) {
     <header className="relative overflow-hidden px-6 pt-10 pb-8 text-center">
       <Shamseh className="pointer-events-none absolute top-[-9rem] left-1/2 w-[46rem] max-w-none -translate-x-1/2 text-white/[0.07] motion-safe:animate-[spin_240s_linear_infinite]" />
       {/* the wall's card, crisp and pinned up like a real one, instead of a blurred backdrop */}
-      <div className="relative mx-auto w-52 sm:w-60">
-        {bg
-          ? <img src={bg} alt="" width={1080} height={1350} className="aspect-[4/5] w-full -rotate-3 rounded-2xl object-cover shadow-2xl shadow-black/60 ring-1 ring-white/10" />
-          : <div className="aspect-[4/5] w-full -rotate-3 rounded-2xl bg-[#ce2854] shadow-2xl shadow-black/60" />}
+      <div className="relative mx-auto w-44 sm:w-60">
+        {/* white print frame: dark cards (gold, night) would otherwise sink into the dark wall */}
+        <div className="-rotate-3 rounded-[1.1rem] bg-white p-2 shadow-2xl shadow-black/70">
+          {bg
+            ? <img src={bg} alt="" width={1080} height={1350} className="aspect-[4/5] w-full rounded-xl object-cover" />
+            : <div className="aspect-[4/5] w-full rounded-xl bg-[#ce2854]" />}
+        </div>
         <img src={stickerSrc(OCCASION_LOOK[wall.occasion].sticker)} alt="" className="absolute -end-8 -bottom-6 size-20 drop-shadow-xl motion-safe:animate-[float_3s_ease-in-out_infinite]" />
       </div>
       <h1 className="relative mt-8 font-[Lalezar] text-5xl leading-tight sm:text-6xl">{wall.honoree}</h1>

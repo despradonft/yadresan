@@ -25,7 +25,9 @@ export async function createClient() {
 /** Signed-in user + client for the current request; redirects to /login otherwise. */
 export const requireUser = cache(async () => {
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) redirect("/login");
-  return { supabase, user: data.user };
+  // verified locally from the signed token (see proxy.ts): no Auth round trip per page.
+  // A signed-out session stays valid until its token expires (jwt_expiry, 1 hour).
+  const { data, error } = await supabase.auth.getClaims();
+  if (error || !data?.claims?.sub) redirect("/login");
+  return { supabase, user: { id: data.claims.sub, email: data.claims.email } };
 });
