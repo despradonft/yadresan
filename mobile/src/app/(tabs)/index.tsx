@@ -1,9 +1,10 @@
 import { Link, router } from "expo-router";
 import { Cake, UserPlus } from "lucide-react-native";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { Platform, RefreshControl, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { occasionsAhead } from "@/core/index.ts";
 import { fa, jalaliText, useScreenData, weekday } from "~/lib/data";
+import { notificationsAllowed, syncReminders } from "~/lib/reminders";
 import { t } from "~/lib/i18n";
 import { loadPeople } from "~/lib/people";
 import { PersonRow } from "~/person-row";
@@ -16,11 +17,11 @@ export default function Dashboard() {
     const d = await loadPeople();
     // general days only: relation/job days show on the contact they belong to
     const occasions = occasionsAhead(d.from, 30).filter((x) => !x.occasion.personal && !x.occasion.for).slice(0, 4);
-    return { ...d, occasions };
+    return { ...d, occasions, notify: Platform.OS === "web" || (await notificationsAllowed()) };
   });
   if (!data) return error ? <View style={{ padding: 24 }}><Notice text={error} /><Button title="↻" variant="outline" onPress={reload} /></View> : <Loading />;
 
-  const { profile, from, people, photos, occasions } = data;
+  const { profile, from, people, photos, occasions, notify } = data;
   const next = people[0];
   const sameDay = next ? people.filter((p) => p.next.daysUntil === next.next.daysUntil) : [];
   const rest = people.slice(sameDay.length, sameDay.length + 8);
@@ -33,6 +34,14 @@ export default function Dashboard() {
           <T w="black" size={24}>{profile.display_name ? `${t.dashboard.hello} ${profile.display_name}` : t.dashboard.title}</T>
           <T color={c.mutedText}>{weekday(from)}، {jalaliText(from, true)}</T>
         </View>
+
+        {!notify && (
+          <Card style={{ borderColor: c.primary }}>
+            <T w="bold">{t.dashboard.notifyOff}</T>
+            <T size={13} color={c.mutedText}>{t.dashboard.notifyOffHint}</T>
+            <Button title={t.dashboard.notifyTurnOn} onPress={() => syncReminders(true).finally(reload)} />
+          </Card>
+        )}
 
         <Card style={{ flexDirection: "row", padding: 0, gap: 0 }}>
           {[{ v: people.length, l: t.dashboard.total }, { v: month, l: t.dashboard.next30 }, { v: people.filter((p) => p.next.daysUntil <= 7).length, l: t.contacts.filters.week }].map((s, i) => (

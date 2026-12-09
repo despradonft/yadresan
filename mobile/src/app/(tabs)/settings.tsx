@@ -1,7 +1,7 @@
 import * as WebBrowser from "expo-web-browser";
 import { Bell, ExternalLink, LogOut } from "lucide-react-native";
 import { useState } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, Pressable } from "react-native";
 import * as settings from "@/services/settings.service";
 import { WEB_URL } from "~/lib/config";
 import { fa, forgetProfile, getProfile, useScreenData } from "~/lib/data";
@@ -10,7 +10,7 @@ import { clearReminders, notificationsAllowed, syncReminders } from "~/lib/remin
 import { useSession } from "~/lib/session";
 import { supabase } from "~/lib/supabase";
 import { useColors } from "~/theme";
-import { Button, Card, Field, Loading, Notice, Row, T } from "~/ui";
+import { Button, Card, Field, Loading, Notice, Row, Screen, T } from "~/ui";
 
 // Not rebuilt natively yet: these open the website, signed in with the same account there.
 const WEB_PAGES = [
@@ -50,8 +50,7 @@ export default function Settings() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <View style={{ padding: 16, paddingTop: 56, gap: 14 }}>
+    <Screen>
         <T w="black" size={24}>{t.settings.title}</T>
         <Card>
           <T w="bold" size={16}>{t.settings.profile}</T>
@@ -84,7 +83,6 @@ export default function Settings() {
           forgetProfile();
           await supabase.auth.signOut();
         }} />
-      </View>
-    </View>
+    </Screen>
   );
 }
