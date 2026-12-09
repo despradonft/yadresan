@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AppName } from "@/components/app-name";
 import { LocaleSwitch } from "@/components/layout/locale-switch";
+import { ContactAvatar } from "@/components/birthday/contact-avatar";
 import { num } from "@/lib/format";
 import { getDict } from "@/lib/i18n/server";
 import { isDemo } from "@/lib/supabase/demo";
@@ -75,18 +76,20 @@ type T = Awaited<ReturnType<typeof getDict>>["t"];
 /** Decorative app preview with sample Persian names; no real data. */
 function PreviewCard({ t, locale }: { t: T; locale: "fa" | "en" }) {
   const rows = [
-    { name: "سارا احمدی", age: 28, days: 0 },
-    { name: "علی رضایی", age: 35, days: 3 },
-    { name: "مریم کریمی", age: 41, days: 6 },
-  ];
+    { name: "سارا احمدی", age: 28, days: 0, gender: "female" },
+    { name: "علی رضایی", age: 35, days: 3, gender: "male" },
+    { name: "مریم کریمی", age: 41, days: 6, gender: "female" },
+  ] as const;
+  // live Jalali date in Iran time, so the sample reads like today's real screen
+  const today = new Intl.DateTimeFormat(locale === "fa" ? "fa-IR-u-ca-persian" : "en-US-u-ca-persian", { day: "numeric", month: "long", timeZone: "Asia/Tehran" }).format(new Date());
   return (
     <div aria-hidden className="relative me-14 mb-6 rounded-2xl bg-card p-5 text-card-foreground shadow-2xl shadow-black/20">
       <img src="/illustrations/birthday-cake.svg" alt="" className="absolute -top-9 -end-10 size-24 rotate-6" />
-      <p className="mb-3 text-sm font-semibold text-muted-foreground">{t.auth.previewTitle}</p>
+      <p className="mb-3 grid gap-0.5 text-sm"><span className="font-semibold">{t.auth.previewTitle}</span><span className="text-xs text-muted-foreground">{t.common.today}{locale === "fa" ? "،" : ","} {today}</span></p>
       <ul className="grid gap-1">
         {rows.map((r, i) => (
           <li key={r.name} className={i === 0 ? "flex items-center gap-3 rounded-xl bg-accent p-2.5" : "flex items-center gap-3 p-2.5"}>
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/12 font-bold text-primary">{r.name[0]}</span>
+            <ContactAvatar name={r.name} gender={r.gender} age={r.age} seed={r.name} className={i === 0 ? "size-11 ring-2 ring-celebrate ring-offset-2 ring-offset-accent" : "size-11"} />
             <span className="grid flex-1 gap-0.5">
               <span className="font-semibold">{r.name}</span>
               <span className="text-xs text-muted-foreground">{t.auth.previewAge.replace("{n}", num(r.age, locale))}</span>
@@ -99,7 +102,7 @@ function PreviewCard({ t, locale }: { t: T; locale: "fa" | "en" }) {
       </ul>
       {/* the reminder itself, as it lands on the phone */}
       <div className="rise absolute -bottom-12 -start-8 flex w-[85%] items-start gap-3 rounded-2xl bg-card/95 p-3.5 shadow-xl shadow-black/25 ring-1 ring-black/5 [--d:450ms] dark:ring-white/10">
-        <img src="/icons/icon.svg" alt="" className="size-9 shrink-0 rounded-lg" />
+        <span className="relative shrink-0"><ContactAvatar name={rows[1].name} gender={rows[1].gender} age={rows[1].age} seed={rows[1].name} /><img src="/icons/icon.svg" alt="" className="absolute -end-1 -bottom-1 size-5 rounded-md ring-2 ring-card" /></span>
         <span className="grid gap-0.5 text-sm">
           <span className="flex justify-between text-xs text-muted-foreground"><b className="font-semibold text-foreground">{t.brand.join("")}</b>{t.auth.previewNow}</span>
           {t.auth.previewNotify.replace("{name}", rows[1].name)}
