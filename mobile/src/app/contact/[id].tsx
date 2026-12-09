@@ -62,7 +62,7 @@ export default function ContactScreen() {
         <Avatar seed={item.id} gender={item.gender} age={next.age} url={photo} size={104} ring={party} />
         <View style={{ alignItems: "center" }}>
           <T w="black" size={24} style={{ textAlign: "center" }}>{item.full_name}</T>
-          <T size={14} color={c.mutedText}>{[item.nickname, t.relations[item.relation]].filter(Boolean).join(" · ")}</T>
+          <T size={14} color={c.mutedText}>{[item.nickname, t.relations[item.relation]].filter(Boolean).join("، ")}</T>
         </View>
       </View>
 

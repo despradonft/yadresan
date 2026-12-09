@@ -1,7 +1,7 @@
 // House components: Vazirmatn everywhere, one control height, the web app's tokens (theme.ts).
 import { ChevronLeft, type LucideIcon } from "lucide-react-native";
-import { useState, type ComponentRef, type ReactNode, type Ref } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from "react-native";
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from "react";
+import { ActivityIndicator, Animated, Pressable, ScrollView, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { font, radius, size, space, useColors, useElevation } from "./theme";
 
@@ -192,4 +192,36 @@ export function Pill({ text, tone = "muted" }: { text: string; tone?: "muted" | 
   const c = useColors();
   const [bg, fg] = { muted: [c.muted, c.mutedText], accent: [c.accent, c.accentText], celebrate: [c.celebrate, c.celebrateText] }[tone];
   return <View style={{ paddingHorizontal: 10, height: 26, justifyContent: "center", borderRadius: 999, backgroundColor: bg }}><T w="bold" size={12} color={fg}>{text}</T></View>;
+}
+
+/** Placeholder rows shaped like the content that is loading, gently pulsing. */
+/** `inline`: inside a screen that already shows its own title (contacts list). */
+export function Skeleton({ rows = 5, inline }: { rows?: number; inline?: boolean }) {
+  const c = useColors();
+  const pulse = useRef(new Animated.Value(0.55)).current;
+  useEffect(() => {
+    const loop = Animated.loop(Animated.sequence([
+      Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0.55, duration: 700, useNativeDriver: true }),
+    ]));
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+  const bar = (w: number | `${number}%`, h = 12) => <View style={{ width: w, height: h, borderRadius: h / 2, backgroundColor: c.muted }} />;
+  const body = (
+      <Animated.View accessibilityLabel="…" style={{ opacity: pulse, padding: space.lg, gap: space.lg, paddingTop: inline ? space.md : space.lg + space.sm }}>
+        {!inline && <View style={{ gap: space.sm }}>{bar("35%", 12)}{bar("60%", 22)}</View>}
+        {!inline && <View style={{ height: 96, borderRadius: radius + 6, backgroundColor: c.card, borderWidth: 1, borderColor: c.border }} />}
+        <View style={{ borderRadius: radius + 6, backgroundColor: c.card, borderWidth: 1, borderColor: c.border }}>
+          {Array.from({ length: rows }, (_, i) => (
+            <View key={i} style={{ flexDirection: "row", alignItems: "center", gap: space.md, height: 68, paddingHorizontal: space.lg, borderTopWidth: i ? 1 : 0, borderColor: c.border }}>
+              <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.muted }} />
+              <View style={{ flex: 1, gap: 8 }}>{bar("45%")}{bar("30%", 10)}</View>
+              {bar(56, 22)}
+            </View>
+          ))}
+        </View>
+      </Animated.View>
+  );
+  return inline ? body : <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: c.bg }}>{body}</SafeAreaView>;
 }

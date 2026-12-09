@@ -1,6 +1,6 @@
 import { Link, router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { BellRing, Cake, Plus, UserPlus } from "lucide-react-native";
+import { BellRing, Cake, ImagePlus, Plus, UserPlus } from "lucide-react-native";
 import { Platform, RefreshControl, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { occasionsAhead } from "@/core/index.ts";
@@ -12,7 +12,7 @@ import { loadPeople } from "~/lib/people";
 import { notificationsAllowed, syncReminders } from "~/lib/reminders";
 import { PersonRow } from "~/person-row";
 import { radius, space, useColors } from "~/theme";
-import { Button, Card, Group, IconButton, Loading, Notice, Pill, SectionTitle, T } from "~/ui";
+import { Button, Card, Group, IconButton, Notice, Skeleton, Pill, SectionTitle, T } from "~/ui";
 
 export default function Dashboard() {
   const c = useColors();
@@ -22,7 +22,7 @@ export default function Dashboard() {
     const occasions = occasionsAhead(d.from, 30).filter((x) => !x.occasion.personal && !x.occasion.for).slice(0, 4);
     return { ...d, occasions, notify: Platform.OS === "web" || (await notificationsAllowed()) };
   });
-  if (!data) return error ? <View style={{ padding: 24, gap: 12 }}><Notice text={error} /><Button title={t.common.back} variant="outline" onPress={reload} /></View> : <Loading />;
+  if (!data) return error ? <View style={{ padding: 24, gap: 12 }}><Notice text={error} /><Button title={t.common.back} variant="outline" onPress={reload} /></View> : <Skeleton />;
 
   const { profile, from, people, photos, occasions, notify } = data;
   const next = people[0];
@@ -80,22 +80,21 @@ export default function Dashboard() {
                       <Link href={{ pathname: "/contact/[id]", params: { id: p.item.id } }}>
                         <T w="black" size={19} numberOfLines={1}>{p.item.nickname || p.item.full_name}</T>
                       </Link>
-                      <T size={13} color={c.mutedText}>{jalaliText(p.next.date)}{p.next.age != null ? ` · ${fa(p.next.age)} ${t.dashboard.turns}` : ""}</T>
+                      <T size={13} color={c.mutedText}>{jalaliText(p.next.date)}{p.next.age != null ? `، ${fa(p.next.age)} ${t.dashboard.turns}` : ""}</T>
                     </View>
-                    {/* the countdown, large: the one number this screen exists for */}
-                    <View style={{ minWidth: 64, height: 64, paddingHorizontal: 8, borderRadius: radius, backgroundColor: party ? c.celebrate : c.accent, alignItems: "center", justifyContent: "center" }}>
-                      {party ? <Cake color={c.celebrateText} size={26} /> : <>
+                    {party ? (
+                      // the card already says "today": each person gets their own greeting card instead of a second cake
+                      <Button compact variant="secondary" icon={ImagePlus} title="کارت" accessibilityLabel={`${t.dashboard.makeCard} ${p.item.full_name}`}
+                        onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/cards?contact=${p.item.id}`)} />
+                    ) : (
+                      // the countdown, large: the one number this screen exists for
+                      <View style={{ minWidth: 64, height: 64, paddingHorizontal: 8, borderRadius: radius, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
                         <T w="black" size={24} color={c.accentText} style={{ lineHeight: 28 }}>{fa(p.next.daysUntil)}</T>
                         <T w="medium" size={11} color={c.accentText} style={{ lineHeight: 14 }}>{t.common.days}</T>
-                      </>}
-                    </View>
+                      </View>
+                    )}
                   </View>
                 ))}
-                {party && (
-                  <View style={{ flexDirection: "row", gap: space.sm, padding: space.md, paddingTop: 0 }}>
-                    <Button style={{ flex: 1 }} compact title={t.dashboard.makeCard} onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/cards?contact=${next.item.id}`)} />
-                  </View>
-                )}
               </Card>
             </View>
 

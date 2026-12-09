@@ -1,4 +1,5 @@
-import { ArrowRight, Cake, Eye, EyeOff, LockKeyhole, Mail, MailCheck, UserRound } from "lucide-react-native";
+import * as WebBrowser from "expo-web-browser";
+import { ArrowRight, BellRing, Cake, CalendarDays, ImagePlus, Eye, EyeOff, LockKeyhole, Mail, MailCheck, UserRound } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -140,6 +141,23 @@ export default function Login() {
               </>
             )}
           </View>
+
+          {step === "form" && (
+            <View style={{ paddingHorizontal: space.xl + 4, paddingTop: space.xl, gap: space.md }}>
+              {[{ icon: CalendarDays, text: t.auth.feature1 }, { icon: BellRing, text: t.auth.feature2 }, { icon: ImagePlus, text: t.auth.feature3 }].map(({ icon: Icon, text }) => (
+                <View key={text} style={{ flexDirection: "row", alignItems: "center", gap: space.md }}>
+                  <View style={{ width: 32, height: 32, borderRadius: 10, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
+                    <Icon color={c.accentText} size={16} />
+                  </View>
+                  <T size={14} color={c.mutedText} style={{ flex: 1 }}>{text}</T>
+                </View>
+              ))}
+            </View>
+          )}
+          <View style={{ flex: 1, minHeight: space.xl }} />
+          <Pressable accessibilityRole="link" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/privacy`)} style={{ alignSelf: "center", padding: space.md }}>
+            <T size={12} color={c.mutedText} style={{ textDecorationLine: "underline" }}>{t.settings.privacy}</T>
+          </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>
     </View>

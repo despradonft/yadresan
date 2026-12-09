@@ -1,7 +1,7 @@
 import { router } from "expo-router";
-import { Plus, Search } from "lucide-react-native";
+import { Plus, Search, SearchX } from "lucide-react-native";
 import { useMemo, useState } from "react";
-import { FlatList, RefreshControl, View } from "react-native";
+import { RefreshControl, SectionList, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { normalizePersian } from "@/core/index.ts";
 import { fa, useScreenData } from "~/lib/data";
@@ -9,7 +9,7 @@ import { t } from "~/lib/i18n";
 import { loadPeople } from "~/lib/people";
 import { PersonRow } from "~/person-row";
 import { radius, space, useColors } from "~/theme";
-import { Chip, Field, IconButton, Loading, Notice, Row, T } from "~/ui";
+import { Chip, Field, IconButton, Notice, Skeleton, Row, SectionTitle, T } from "~/ui";
 
 const FILTERS = {
   all: () => true,
@@ -28,6 +28,10 @@ export default function Contacts() {
     const s = normalizePersian(q.trim());
     return data.people.filter((p) => FILTERS[filter](p.next.daysUntil) && (!s || p.item.full_name.includes(s) || p.item.nickname?.includes(s)));
   }, [data, q, filter]);
+  // soonest first, split the way people think about it: this week, this month, later
+  const sections = (["week", "month", "later"] as const)
+    .map((k) => ({ key: k, title: t.contacts.groups[k], data: list.filter((p) => (k === "week" ? p.next.daysUntil <= 7 : k === "month" ? p.next.daysUntil > 7 && p.next.daysUntil <= 31 : p.next.daysUntil > 31)) }))
+    .filter((x) => x.data.length);
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: c.bg }}>
@@ -44,20 +48,28 @@ export default function Contacts() {
           {(Object.keys(FILTERS) as (keyof typeof FILTERS)[]).map((k) => <Chip key={k} label={t.contacts.filters[k]} on={filter === k} onPress={() => setFilter(k)} />)}
         </Row>
       </View>
-      {!data ? (error ? <View style={{ padding: 16 }}><Notice text={error} /></View> : <Loading />) : (
-        <FlatList
-          data={list} keyExtractor={(p) => p.item.id}
+      {!data ? (error ? <View style={{ padding: 16 }}><Notice text={error} /></View> : <Skeleton rows={7} inline />) : (
+        <SectionList
+          sections={sections} keyExtractor={(p) => p.item.id} stickySectionHeadersEnabled={false}
           contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl * 2 }}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={c.primary} />}
-          // rows join into one rounded group, like the dashboard's lists
-          renderItem={({ item: p, index }) => (
-            <View style={{ backgroundColor: c.card, borderColor: c.border, borderLeftWidth: 1, borderRightWidth: 1, borderTopWidth: index === 0 ? 1 : 0, borderBottomWidth: index === list.length - 1 ? 1 : 0,
-              borderTopLeftRadius: index === 0 ? radius + 6 : 0, borderTopRightRadius: index === 0 ? radius + 6 : 0,
-              borderBottomLeftRadius: index === list.length - 1 ? radius + 6 : 0, borderBottomRightRadius: index === list.length - 1 ? radius + 6 : 0, overflow: "hidden" }}>
-              <PersonRow first={index === 0} p={p} photo={p.item.avatar_path ? data.photos.get(p.item.avatar_path) : null} />
+          renderSectionHeader={({ section }) => <View style={{ paddingTop: space.lg, paddingBottom: space.sm }}><SectionTitle action={<T size={12} color={c.mutedText}>{fa(section.data.length)} نفر</T>}>{section.title}</SectionTitle></View>}
+          // rows of a section join into one rounded group, like the dashboard's lists
+          renderItem={({ item: p, index, section }) => {
+            const first = index === 0, last = index === section.data.length - 1, r = radius + 6;
+            return (
+              <View style={{ backgroundColor: c.card, borderColor: c.border, borderLeftWidth: 1, borderRightWidth: 1, borderTopWidth: first ? 1 : 0, borderBottomWidth: last ? 1 : 0,
+                borderTopLeftRadius: first ? r : 0, borderTopRightRadius: first ? r : 0, borderBottomLeftRadius: last ? r : 0, borderBottomRightRadius: last ? r : 0, overflow: "hidden" }}>
+                <PersonRow first={first} p={p} photo={p.item.avatar_path ? data.photos.get(p.item.avatar_path) : null} />
+              </View>
+            );
+          }}
+          ListEmptyComponent={
+            <View style={{ alignItems: "center", gap: space.sm, paddingVertical: 56 }}>
+              <SearchX color={c.mutedText} size={32} />
+              <T color={c.mutedText}>{t.contacts.empty}</T>
             </View>
-          )}
-          ListEmptyComponent={<T color={c.mutedText} style={{ textAlign: "center", paddingVertical: 40 }}>{t.contacts.empty}</T>}
+          }
         />
       )}
     </SafeAreaView>

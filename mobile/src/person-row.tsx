@@ -19,7 +19,7 @@ export function PersonRow({ p, photo, first }: { p: Person; photo?: string | nul
       <View style={{ flex: 1, gap: 1 }}>
         <T w="bold" size={15} numberOfLines={1}>{item.nickname || item.full_name}</T>
         <T size={13} color={c.mutedText} numberOfLines={1}>
-          {jalaliText(next.date)}{next.age != null ? ` · ${fa(next.age)} ${t.dashboard.turns}` : ""}
+          {jalaliText(next.date)}{next.age != null ? `، ${fa(next.age)} ${t.dashboard.turns}` : ""}
         </T>
       </View>
       <Pill text={daysText(d)} tone={d === 0 ? "celebrate" : d <= 7 ? "accent" : "muted"} />

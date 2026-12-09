@@ -23,8 +23,8 @@ function Gate() {
   if (!ready) return <Loading />;
   return (
     <Stack screenOptions={{
-      headerTitleStyle: { fontFamily: font.bold }, headerStyle: { backgroundColor: c.card }, headerTintColor: c.text,
-      contentStyle: { backgroundColor: c.bg }, headerShadowVisible: false,
+      headerTitleStyle: { fontFamily: font.bold, fontSize: 16 }, headerTitleAlign: "center", headerStyle: { backgroundColor: c.bg }, headerTintColor: c.text,
+      headerBackButtonDisplayMode: "minimal", contentStyle: { backgroundColor: c.bg }, headerShadowVisible: false,
     }}>
       {/* signed out, only the login screen exists; signing in or out moves between the two groups */}
       <Stack.Protected guard={!!session}>
