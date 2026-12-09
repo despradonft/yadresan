@@ -1,5 +1,5 @@
 "use client";
-import { Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { Field, SubmitButton } from "@/components/form";
 import { Input } from "@/components/ui/input";
@@ -41,10 +41,13 @@ function EmailForms() {
   const [email, setEmail] = useState("");
   const magicForm = useRef<HTMLFormElement>(null);
   const emailInput = (id: string) => (
-    <Input
-      id={id} name="email" type="email" required autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} dir="ltr"
-      value={email} onChange={(e) => setEmail(e.target.value.trim())}
-    />
+    <div className="relative">
+      <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+      <Input
+        id={id} name="email" type="email" required autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} dir="ltr"
+        placeholder="name@example.com" className="h-11 pl-9" value={email} onChange={(e) => setEmail(e.target.value.trim())}
+      />
+    </div>
   );
 
   return (
@@ -72,7 +75,7 @@ function EmailForms() {
           </form>
         ) : (
           <form key="signup" action={signupAction} className="grid gap-3">
-            <Field label={t.auth.name} htmlFor="name"><Input id="name" name="name" autoComplete="name" maxLength={100} defaultValue={signupState.name} /></Field>
+            <Field label={t.auth.name} htmlFor="name"><Input id="name" name="name" autoComplete="name" maxLength={100} className="h-11" defaultValue={signupState.name} /></Field>
             <Field label={t.auth.email} htmlFor="semail">{emailInput("semail")}</Field>
             <Field label={t.auth.password} htmlFor="spassword">
               <PasswordInput id="spassword" autoComplete="new-password" minLength={8} describedBy="spassword-hint" />
@@ -115,9 +118,10 @@ function PasswordInput({ id, autoComplete, minLength, describedBy }: { id: strin
   const [show, setShow] = useState(false);
   return (
     <div className="relative">
+      <LockKeyhole className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
       <Input
         id={id} name="password" type={show ? "text" : "password"} required minLength={minLength} maxLength={72}
-        autoComplete={autoComplete} dir="ltr" className="pr-10" aria-describedby={describedBy}
+        autoComplete={autoComplete} dir="ltr" className="h-11 pr-10 pl-9" aria-describedby={describedBy}
       />
       <button
         type="button" onClick={() => setShow(!show)} aria-label={show ? t.auth.hidePassword : t.auth.showPassword} aria-pressed={show}

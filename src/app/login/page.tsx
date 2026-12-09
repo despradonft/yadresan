@@ -26,12 +26,12 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <Image src="/icons/icon.svg" alt="" width={40} height={40} className="rounded-xl ring-2 ring-white/30" /> <AppName parts={t.brand} accentClass="opacity-70" />
         </div>
         <div className="grid max-w-lg gap-10">
-          <div className="grid gap-4">
+          <div className="rise grid gap-4">
             <h2 className="text-5xl leading-[1.35] xl:text-6xl" style={{ fontFamily: "Lalezar, var(--font-sans)" }}>{t.auth.heroTitle}</h2>
             <p className="text-lg leading-relaxed text-white/85">{t.auth.heroLead}</p>
           </div>
-          <PreviewCard t={t} locale={locale} />
-          <ul className="grid gap-3.5">
+          <div className="rise [--d:150ms]"><PreviewCard t={t} locale={locale} /></div>
+          <ul className="rise mt-6 grid gap-3.5 [--d:300ms]">
             {features.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-white/90">
                 <span className="grid size-8 place-items-center rounded-lg bg-white/12"><Icon className="size-4.5" strokeWidth={1.75} /></span> {text}
@@ -56,7 +56,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <img src="/illustrations/birthday-cake.svg" alt="" aria-hidden className="pointer-events-none absolute end-5 bottom-4 size-24" />
         </div>
         <div className="hidden justify-end lg:flex"><LocaleSwitch /></div>
-        <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-7 px-6 py-6 sm:px-0 lg:py-8">
+        <div className="rise mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-7 px-6 py-6 sm:px-0 lg:py-8">
           <div className="grid gap-2">
             <h1 className="text-2xl font-bold sm:text-3xl">{t.auth.welcomeBack}</h1>
             <p className="text-sm text-muted-foreground">{t.auth.loginLead}</p>
@@ -80,7 +80,7 @@ function PreviewCard({ t, locale }: { t: T; locale: "fa" | "en" }) {
     { name: "مریم کریمی", age: 41, days: 6 },
   ];
   return (
-    <div aria-hidden className="relative me-14 rounded-2xl bg-card p-5 text-card-foreground shadow-2xl shadow-black/20">
+    <div aria-hidden className="relative me-14 mb-6 rounded-2xl bg-card p-5 text-card-foreground shadow-2xl shadow-black/20">
       <img src="/illustrations/birthday-cake.svg" alt="" className="absolute -top-12 -end-12 size-28 rotate-6" />
       <p className="mb-3 text-sm font-semibold text-muted-foreground">{t.auth.previewTitle}</p>
       <ul className="grid gap-1">
@@ -97,6 +97,14 @@ function PreviewCard({ t, locale }: { t: T; locale: "fa" | "en" }) {
           </li>
         ))}
       </ul>
+      {/* the reminder itself, as it lands on the phone */}
+      <div className="rise absolute -bottom-12 -start-8 flex w-[85%] items-start gap-3 rounded-2xl bg-card/95 p-3.5 shadow-xl shadow-black/25 ring-1 ring-black/5 [--d:450ms] dark:ring-white/10">
+        <img src="/icons/icon.svg" alt="" className="size-9 shrink-0 rounded-lg" />
+        <span className="grid gap-0.5 text-sm">
+          <span className="flex justify-between text-xs text-muted-foreground"><b className="font-semibold text-foreground">{t.brand.join("")}</b>{t.auth.previewNow}</span>
+          {t.auth.previewNotify.replace("{name}", rows[1].name)}
+        </span>
+      </div>
     </div>
   );
 }
