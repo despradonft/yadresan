@@ -1,5 +1,5 @@
 "use client";
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import { ArrowRight, Check, Eye, EyeOff, LockKeyhole, Mail, MailCheck } from "lucide-react";
 import { useActionState, useRef, useState } from "react";
 import { Field, SubmitButton } from "@/components/form";
 import { Input } from "@/components/ui/input";
@@ -40,6 +40,9 @@ function EmailForms() {
   // one email for all three forms: typed once, it is already in the magic-link box when the password is forgotten
   const [email, setEmail] = useState("");
   const magicForm = useRef<HTMLFormElement>(null);
+  const [pwOk, setPwOk] = useState(false);
+  // the code screen belongs to one send; "change email" closes it until the next send
+  const [closed, setClosed] = useState<AuthState | null>(null);
   const emailInput = (id: string) => (
     <div className="relative">
       <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -50,13 +53,49 @@ function EmailForms() {
     </div>
   );
 
+  if (magicState.step === "code" && closed !== magicState) {
+    const sentTo = magicState.email ?? email;
+    return (
+      <div className="rise grid gap-5">
+        <div className="grid justify-items-start gap-3">
+          <span className="grid size-12 place-items-center rounded-2xl bg-accent text-primary"><MailCheck className="size-6" strokeWidth={1.75} /></span>
+          <p className="text-lg font-bold">{t.auth.codeTitle}</p>
+          <p className="text-sm text-muted-foreground">
+            {t.auth.codeSent.split("{email}")[0]}<b dir="ltr" className="font-semibold text-foreground">{sentTo}</b>{t.auth.codeSent.split("{email}")[1]}
+          </p>
+        </div>
+        <form action={codeAction} className="grid gap-3">
+          <input type="hidden" name="email" value={sentTo} />
+          <Input
+            id="email-code" name="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={10} pattern="[0-9۰-۹]{6,10}"
+            aria-label={t.auth.code} placeholder="······" dir="ltr" className="h-14 text-center text-2xl font-bold tracking-[0.5em]"
+            // six digits is the full code (config otp_length): send it without a tap
+            onChange={(e) => { if (e.target.value.match(/[0-9۰-۹]/g)?.length === 6) e.target.form?.requestSubmit(); }}
+          />
+          <Status state={codeState} />
+          <SubmitButton className="h-11 w-full text-base">{t.auth.verify}</SubmitButton>
+        </form>
+        <div className="flex items-center justify-between text-sm">
+          <button type="button" onClick={() => setClosed(magicState)} className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground">
+            <ArrowRight className="size-4 ltr:rotate-180" /> {t.auth.changeEmail}
+          </button>
+          <form action={magicAction}>
+            <input type="hidden" name="email" value={sentTo} />
+            <SubmitButton variant="ghost" className="h-8">{t.auth.resend}</SubmitButton>
+          </form>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-5">
-        <div role="tablist" className="grid grid-cols-2 rounded-xl bg-muted p-1 text-sm">
+        <div role="tablist" className="relative grid grid-cols-2 rounded-xl bg-muted p-1 text-sm">
+          <span aria-hidden className={cn("absolute inset-y-1 start-1 w-[calc(50%-0.25rem)] rounded-lg bg-card shadow-sm transition-transform duration-300 ease-out", mode === "signup" && "-translate-x-full ltr:translate-x-full")} />
           {(["login", "signup"] as const).map((m) => (
             <button
               key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-              className={cn("h-9 rounded-lg text-muted-foreground transition-colors hover:text-foreground", mode === m && "bg-card font-semibold text-foreground shadow-sm")}
+              className={cn("relative h-9 rounded-lg text-muted-foreground transition-colors hover:text-foreground", mode === m && "font-semibold text-foreground")}
             >
               {t.auth[m]}
             </button>
@@ -74,12 +113,12 @@ function EmailForms() {
             </button>
           </form>
         ) : (
-          <form key="signup" action={signupAction} className="grid gap-3">
+          <form key="signup" action={signupAction} className="grid gap-3" onInput={(e) => { const el = e.target as HTMLInputElement; if (el.name === "password") setPwOk(el.value.length >= 8); }}>
             <Field label={t.auth.name} htmlFor="name"><Input id="name" name="name" autoComplete="name" maxLength={100} className="h-11" defaultValue={signupState.name} /></Field>
             <Field label={t.auth.email} htmlFor="semail">{emailInput("semail")}</Field>
             <Field label={t.auth.password} htmlFor="spassword">
               <PasswordInput id="spassword" autoComplete="new-password" minLength={8} describedBy="spassword-hint" />
-              <span id="spassword-hint" className="text-xs text-muted-foreground">{t.auth.passwordHint}</span>
+              <span id="spassword-hint" className={cn("flex items-center gap-1 text-xs transition-colors", pwOk ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground")}>{pwOk && <Check className="size-3.5" />}{t.auth.passwordHint}</span>
             </Field>
             <Status state={signupState} />
             <SubmitButton className="h-11 w-full text-base">{t.auth.signup}</SubmitButton>
@@ -93,21 +132,7 @@ function EmailForms() {
             <input type="hidden" name="email" value={email} />
             <SubmitButton variant="outline" className="h-11 w-full">{t.auth.magicLink}</SubmitButton>
           </form>
-          <Status state={magicState} />
-          {magicState.step === "code" && (
-            <form action={codeAction} className="grid gap-2">
-              <input type="hidden" name="email" value={magicState.email} />
-              <label htmlFor="email-code" className="text-xs text-muted-foreground">{t.auth.emailCode}</label>
-              <div className="flex gap-2">
-                <Input
-                  id="email-code" name="code" inputMode="numeric" autoComplete="one-time-code" required autoFocus maxLength={10} pattern="[0-9۰-۹]{6,10}"
-                  placeholder="••••••" dir="ltr" className="h-10 text-center text-lg font-bold tracking-[0.4em]"
-                />
-                <SubmitButton className="h-10">{t.auth.verify}</SubmitButton>
-              </div>
-              <Status state={codeState} />
-            </form>
-          )}
+          {magicState.error && <Status state={magicState} />}
         </div>
     </div>
   );

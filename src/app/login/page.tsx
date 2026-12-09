@@ -21,17 +21,17 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <main className="grid min-h-dvh lg:grid-cols-2">
       <ClearPhone />
       {/* Brand panel: fixed light-theme rose in both themes (dark --primary is a pale pink), product preview as the visual */}
-      <section className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[oklch(0.56_0.2_12)] p-12 text-white lg:flex xl:p-16">
+      <section className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[oklch(0.56_0.2_12)] p-12 text-white lg:flex xl:p-16 [@media(max-height:900px)]:gap-6 [@media(max-height:900px)]:py-8">
         <div className="flex items-center gap-3 text-lg font-bold">
           <Image src="/icons/icon.svg" alt="" width={40} height={40} className="rounded-xl ring-2 ring-white/30" /> <AppName parts={t.brand} accentClass="opacity-70" />
         </div>
-        <div className="grid max-w-lg gap-10">
+        <div className="grid max-w-lg gap-10 [@media(max-height:900px)]:gap-7">
           <div className="rise grid gap-4">
             <h2 className="text-5xl leading-[1.35] xl:text-6xl" style={{ fontFamily: "Lalezar, var(--font-sans)" }}>{t.auth.heroTitle}</h2>
             <p className="text-lg leading-relaxed text-white/85">{t.auth.heroLead}</p>
           </div>
           <div className="rise [--d:150ms]"><PreviewCard t={t} locale={locale} /></div>
-          <ul className="rise mt-6 grid gap-3.5 [--d:300ms]">
+          <ul className="rise mt-6 grid gap-3.5 [--d:300ms] [@media(max-height:900px)]:hidden">
             {features.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-white/90">
                 <span className="grid size-8 place-items-center rounded-lg bg-white/12"><Icon className="size-4.5" strokeWidth={1.75} /></span> {text}
@@ -81,7 +81,7 @@ function PreviewCard({ t, locale }: { t: T; locale: "fa" | "en" }) {
   ];
   return (
     <div aria-hidden className="relative me-14 mb-6 rounded-2xl bg-card p-5 text-card-foreground shadow-2xl shadow-black/20">
-      <img src="/illustrations/birthday-cake.svg" alt="" className="absolute -top-12 -end-12 size-28 rotate-6" />
+      <img src="/illustrations/birthday-cake.svg" alt="" className="absolute -top-9 -end-10 size-24 rotate-6" />
       <p className="mb-3 text-sm font-semibold text-muted-foreground">{t.auth.previewTitle}</p>
       <ul className="grid gap-1">
         {rows.map((r, i) => (
