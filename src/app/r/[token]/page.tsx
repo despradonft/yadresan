@@ -22,7 +22,7 @@ export default async function RevealPage({ params, searchParams }: Props) {
   const { t, locale } = await getDict();
   const admin = createAdminClient();
   const wall = await wallByToken(admin, "reveal_token", token);
-  if (!wall) return <main className="grid min-h-dvh place-items-center bg-[#120a10] p-6 text-white/80">{t.walls.notFound}</main>;
+  if (!wall) return <main className="grid min-h-dvh place-items-center bg-[#131012] p-6 text-white/80">{t.walls.notFound}</main>;
 
   // Before the moment nothing but the count leaves the server: gating in the browser would ship the wishes early.
   // The wall's owner may look ahead (?preview=1 from their manage page); hearts and thanks stay off then.

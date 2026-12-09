@@ -12,6 +12,7 @@ import { WishForm } from "./wish-form";
 import { MineOnWall } from "./mine-on-wall";
 import { AddToCalendar } from "@/app/r/[token]/add-to-calendar";
 import { OCCASION_LOOK } from "@/lib/wall-occasion";
+import { Shamseh } from "@/components/shamseh";
 
 type Props = { params: Promise<{ token: string }> };
 
@@ -116,24 +117,6 @@ function Hero({ wall, bg }: { wall: WishWall; bg: string | null }) {
       </div>
       <h1 className="relative mt-8 font-[Lalezar] text-5xl leading-tight sm:text-6xl">{wall.honoree}</h1>
     </header>
-  );
-}
-
-/** Persian sun medallion (shamseh) drawn in hairlines: two 16-point star rings and a petal band. */
-function Shamseh({ className }: { className?: string }) {
-  const star = (n: number, r1: number, r2: number) =>
-    Array.from({ length: n * 2 }, (_, i) => {
-      const a = (Math.PI * i) / n, r = i % 2 ? r2 : r1;
-      return `${(200 + r * Math.sin(a)).toFixed(1)},${(200 - r * Math.cos(a)).toFixed(1)}`;
-    }).join(" ");
-  return (
-    <svg viewBox="0 0 400 400" aria-hidden className={className} fill="none" stroke="currentColor" strokeWidth="0.8">
-      {[196, 150, 70, 34].map((r) => <circle key={r} cx="200" cy="200" r={r} />)}
-      <polygon points={star(16, 190, 156)} />
-      <polygon points={star(16, 146, 112)} />
-      <polygon points={star(8, 66, 40)} />
-      {Array.from({ length: 24 }, (_, i) => <ellipse key={i} cx="200" cy="110" rx="9" ry="34" transform={`rotate(${i * 15} 200 200)`} />)}
-    </svg>
   );
 }
 

@@ -10,6 +10,7 @@ import { confetti } from "@/lib/confetti";
 import { useT } from "@/lib/i18n/client";
 import { renderTune, type TuneId } from "@/lib/tunes";
 import { cn } from "@/lib/utils";
+import { Shamseh } from "@/components/shamseh";
 import { loveWishAction, replyWishAction, seenAction, thanksAction } from "../actions";
 import { ReplyBubble, WishNotes } from "./notes";
 import { storyImage } from "./story-image";
@@ -19,13 +20,14 @@ type Wish = { id: string; author: string; message: string; sticker: string | nul
 type Love = { loved: Record<string, boolean>; love: (id: string, on: boolean) => void };
 type Card = { width: number; height: number; layout: CardLayout; background: string };
 
-const STAGE = "relative min-h-dvh overflow-hidden bg-[radial-gradient(120%_80%_at_50%_0%,#4a1430_0%,#1c0b15_55%,#0f070c_100%)] text-white";
+const STAGE = "relative min-h-dvh overflow-hidden bg-[#131012] text-white"; // same neutral wall as /w
 const SCENES = ["#5a1530", "#123a52", "#3a2163", "#5a3208", "#0f4a40", "#611642"];
 
 /** Twinkling dots behind every scene; positions are fixed so server and browser render the same. */
 function Stars() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
+      <Shamseh className="absolute top-[8%] left-1/2 w-[46rem] max-w-none -translate-x-1/2 text-white/[0.06] motion-safe:animate-[spin_240s_linear_infinite]" />
       {Array.from({ length: 44 }, (_, i) => (
         <i key={i} className="absolute rounded-full bg-white motion-safe:animate-[twinkle_3s_ease-in-out_infinite]"
           style={{ left: `${(i * 37 + 11) % 100}%`, top: `${(i * 61 + 7) % 100}%`, width: 2 + (i % 3), height: 2 + (i % 3), animationDelay: `${(i % 9) * 0.37}s`, opacity: 0.4 }} />
