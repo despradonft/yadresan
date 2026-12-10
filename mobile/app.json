@@ -57,6 +57,15 @@
             ]
           }
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 140,
+          "resizeMode": "contain",
+          "backgroundColor": "#ce2854"
+        }
       ]
     ],
     "scheme": "yadresan",

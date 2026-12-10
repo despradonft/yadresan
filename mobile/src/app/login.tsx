@@ -1,8 +1,9 @@
 import * as WebBrowser from "expo-web-browser";
-import { ArrowRight, BellRing, Cake, CalendarDays, ImagePlus, Eye, EyeOff, LockKeyhole, Mail, MailCheck, UserRound } from "lucide-react-native";
+import { ArrowRight, BellRing, CalendarDays, ImagePlus, Eye, EyeOff, LockKeyhole, Mail, MailCheck, UserRound } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { SvgXml } from "react-native-svg";
 import { WEB_URL } from "~/lib/config";
 import { t } from "~/lib/i18n";
 import { supabase } from "~/lib/supabase";
@@ -22,6 +23,14 @@ function authError(e: AuthErr) {
 const okEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 const latinDigits = (s: string) => s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/\D/g, "");
 const FA = "۰۱۲۳۴۵۶۷۸۹";
+
+// the app icon's bell (same mark as the launcher icon and the website), rose on white
+const BELL = `<svg viewBox="96 96 320 320" xmlns="http://www.w3.org/2000/svg"><g transform="rotate(-9 256 268)">
+<path d="M226.07 374a30 30 0 0 0 59.86 0z" fill="${BRAND}"/>
+<path d="M256 158c-56 0-88 44-88 102v40c0 20-10 34-26 44h228c-16-10-26-24-26-44v-40c0-58-32-102-88-102z" fill="${BRAND}"/>
+<rect x="124" y="334" width="264" height="30" rx="15" fill="${BRAND}"/>
+<path d="M256 146c-14-30-52-50-70-38-16 12 0 40 26 44 18 3 32-2 44-6zM256 146c14-30 52-50 70-38 16 12 0 40-26 44-18 3-32-2-44-6z" fill="#e9c46a"/>
+<circle cx="256" cy="148" r="17" fill="#e9c46a"/></g></svg>`;
 
 export default function Login() {
   const c = useColors();
@@ -81,7 +90,7 @@ export default function Login() {
           <SafeAreaView edges={["top"]} style={{ backgroundColor: BRAND, paddingHorizontal: 24, paddingBottom: 76 }}>
             <View style={{ paddingTop: space.xxl, gap: space.md, alignItems: "flex-start" }}>
               <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" }}>
-                <Cake color={BRAND} size={28} strokeWidth={2} />
+                <SvgXml xml={BELL} width={36} height={36} />
               </View>
               <View>
                 <T w="display" size={40} color="#fff">{t.appName}</T>
