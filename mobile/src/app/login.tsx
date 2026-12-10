@@ -1,7 +1,7 @@
 import * as WebBrowser from "expo-web-browser";
 import { ArrowRight, BellRing, Cake, CalendarDays, ImagePlus, Eye, EyeOff, LockKeyhole, Mail, MailCheck, UserRound } from "lucide-react-native";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { WEB_URL } from "~/lib/config";
 import { t } from "~/lib/i18n";
@@ -75,7 +75,7 @@ export default function Login() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingBottom: space.xxl }}>
           {/* brand band: flat rose, the one place the app wears its color in full */}
           <SafeAreaView edges={["top"]} style={{ backgroundColor: BRAND, paddingHorizontal: 24, paddingBottom: 76 }}>

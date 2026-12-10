@@ -106,7 +106,7 @@ function ActionTile({ icon: Icon, label, onPress }: { icon: LucideIcon; label: s
   const c = useColors();
   const lift = useElevation();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={({ pressed }) => [{ flex: 1, minHeight: 84, borderRadius: radius + 6, borderWidth: 1, borderColor: c.border, backgroundColor: pressed ? c.muted : c.card, alignItems: "center", justifyContent: "center", gap: 6, padding: space.sm }, lift]}>
       <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
         <Icon color={c.accentText} size={18} />

@@ -1,6 +1,6 @@
 // House components: Vazirmatn everywhere, one control height, the web app's tokens (theme.ts).
 import { ChevronLeft, type LucideIcon } from "lucide-react-native";
-import { useEffect, useRef, useState, type ComponentRef, type ReactNode, type Ref } from "react";
+import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from "react";
 import { ActivityIndicator, Animated, Pressable, ScrollView, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { font, radius, size, space, useColors, useElevation } from "./theme";
@@ -61,7 +61,7 @@ export function Button({ title, variant = "primary", loading, icon: Icon, compac
   const off = loading || !!p.disabled;
   return (
     <Pressable
-      accessibilityRole="button" accessibilityState={{ disabled: off, busy: !!loading }} {...p} disabled={off}
+      accessibilityRole="button" accessibilityLabel={title} accessibilityState={{ disabled: off, busy: !!loading }} {...p} disabled={off}
       style={({ pressed }) => [{
         height: compact ? size.compact : size.control, borderRadius: radius, paddingHorizontal: compact ? space.md : space.xl,
         alignItems: "center", justifyContent: "center", flexDirection: "row", gap: space.sm,
@@ -108,7 +108,7 @@ export function Field({ ref, label, hint, error, ltr, icon: Icon, trailing, styl
 export function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   const c = useColors();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: on }}
       style={({ pressed }) => ({ paddingHorizontal: 14, height: 38, justifyContent: "center", borderRadius: 999, borderWidth: 1, borderColor: on ? c.primary : c.border, backgroundColor: on ? c.accent : pressed ? c.muted : c.card })}>
       <T w={on ? "bold" : "medium"} size={14} color={on ? c.accentText : c.text}>{label}</T>
     </Pressable>
@@ -124,7 +124,7 @@ export function Segmented<K extends string>({ options, value, onChange }: { opti
       {options.map((o) => {
         const on = o.key === value;
         return (
-          <Pressable key={o.key} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => onChange(o.key)}
+          <Pressable key={o.key} accessibilityRole="tab" accessibilityLabel={o.label} accessibilityState={{ selected: on }} onPress={() => onChange(o.key)}
             style={[{ flex: 1, alignItems: "center", justifyContent: "center", borderRadius: radius - 4 }, on && { backgroundColor: c.card }, on && lift]}>
             <T w={on ? "bold" : "medium"} size={15} color={on ? c.text : c.mutedText}>{o.label}</T>
           </Pressable>
@@ -141,7 +141,7 @@ export function ListRow({ icon: Icon, label, detail, onPress, first, tone }: { i
   const c = useColors();
   const fg = tone === "danger" ? c.danger : c.text;
   return (
-    <Pressable accessibilityRole="button" onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress}
       style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 54, paddingHorizontal: space.lg, backgroundColor: pressed ? c.muted : "transparent", borderTopWidth: first ? 0 : 1, borderColor: c.border })}>
       {Icon && (
         <View style={{ width: 32, height: 32, borderRadius: 9, backgroundColor: tone === "danger" ? c.muted : c.accent, alignItems: "center", justifyContent: "center" }}>
@@ -198,7 +198,7 @@ export function Pill({ text, tone = "muted" }: { text: string; tone?: "muted" | 
 /** `inline`: inside a screen that already shows its own title (contacts list). */
 export function Skeleton({ rows = 5, inline }: { rows?: number; inline?: boolean }) {
   const c = useColors();
-  const pulse = useRef(new Animated.Value(0.55)).current;
+  const [pulse] = useState(() => new Animated.Value(0.55));
   useEffect(() => {
     const loop = Animated.loop(Animated.sequence([
       Animated.timing(pulse, { toValue: 1, duration: 700, useNativeDriver: true }),

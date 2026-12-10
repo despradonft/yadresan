@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Gift, NotebookPen, Phone, UserRound } from "lucide-react-native";
 import { useEffect, useState, type ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { gregorianToJalali, normalizeIranMobile } from "@/core/index.ts";
 import { maxDayOf } from "@/lib/format";
@@ -76,7 +76,7 @@ export default function EditContact() {
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.bg }} behavior="padding">
       <Stack.Screen options={{ title: id ? t.common.edit : t.contacts.new }} />
       <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2 }} keyboardShouldPersistTaps="handled">
         <Section title={t.contacts.basics}>

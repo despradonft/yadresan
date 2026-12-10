@@ -9,16 +9,19 @@ import { supabase } from "./supabase";
 /** Loads when the screen comes into view, so edits made on another screen show up on return. */
 export function useScreenData<T>(load: () => Promise<T>) {
   const [state, setState] = useState<{ data: T | null; error: string | null; loading: boolean }>({ data: null, error: null, loading: true });
+  const [pulling, setPulling] = useState(false);
   const reload = useCallback(() => {
     setState((s) => ({ ...s, loading: true }));
-    load().then((data) => setState({ data, error: null, loading: false }), (e) => {
+    return load().then((data) => setState({ data, error: null, loading: false }), (e) => {
       console.error(e);
       setState((s) => ({ ...s, error: t.common.error, loading: false }));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useFocusEffect(reload);
-  return { ...state, reload };
+  useFocusEffect(useCallback(() => { reload(); }, [reload]));
+  /** For pull-to-refresh: the spinner shows only while a pull is loading, not on every return to the screen. */
+  const refresh = useCallback(() => { setPulling(true); reload().finally(() => setPulling(false)); }, [reload]);
+  return { ...state, reload, refresh, pulling };
 }
 
 let profile: Promise<Profile> | null = null;

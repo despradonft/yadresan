@@ -16,13 +16,13 @@ import { Button, Card, Group, IconButton, Notice, Skeleton, Pill, SectionTitle, 
 
 export default function Dashboard() {
   const c = useColors();
-  const { data, error, loading, reload } = useScreenData(async () => {
+  const { data, error, pulling, refresh, reload } = useScreenData(async () => {
     const d = await loadPeople();
     // general days only: relation/job days show on the contact they belong to
     const occasions = occasionsAhead(d.from, 30).filter((x) => !x.occasion.personal && !x.occasion.for).slice(0, 4);
     return { ...d, occasions, notify: Platform.OS === "web" || (await notificationsAllowed()) };
   });
-  if (!data) return error ? <View style={{ padding: 24, gap: 12 }}><Notice text={error} /><Button title={t.common.back} variant="outline" onPress={reload} /></View> : <Skeleton />;
+  if (!data) return error ? <View style={{ padding: 24, gap: 12 }}><Notice text={error} /><Button title="تلاش دوباره" variant="outline" onPress={reload} /></View> : <Skeleton />;
 
   const { profile, from, people, photos, occasions, notify } = data;
   const next = people[0];
@@ -37,7 +37,7 @@ export default function Dashboard() {
 
   return (
     <SafeAreaView edges={["top"]} style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2 }} refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={c.primary} />}>
+      <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.xl, paddingBottom: space.xxl * 2 }} refreshControl={<RefreshControl refreshing={pulling} onRefresh={refresh} tintColor={c.primary} />}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.sm }}>
           <View style={{ flex: 1 }}>
             <T size={14} color={c.mutedText}>{weekday(from)}، {jalaliText(from, true)}</T>

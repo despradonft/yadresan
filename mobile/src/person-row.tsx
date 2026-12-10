@@ -13,7 +13,7 @@ export function PersonRow({ p, photo, first }: { p: Person; photo?: string | nul
   const { item, next } = p;
   const d = next.daysUntil;
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/contact/[id]", params: { id: item.id } })}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${item.full_name}، ${jalaliText(next.date)}، ${daysText(d)}`} onPress={() => router.push({ pathname: "/contact/[id]", params: { id: item.id } })}
       style={({ pressed }) => ({ flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 68, paddingHorizontal: space.lg, backgroundColor: pressed ? c.muted : "transparent", borderTopWidth: first ? 0 : 1, borderColor: c.border })}>
       <Avatar seed={item.id} gender={item.gender} age={next.age} url={photo} size={44} ring={d === 0} />
       <View style={{ flex: 1, gap: 1 }}>

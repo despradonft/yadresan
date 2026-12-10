@@ -35,6 +35,7 @@ export async function syncReminders(ask = false): Promise<number> {
     if (!ask || !(await Notifications.requestPermissionsAsync()).granted) return 0;
   }
   if (Platform.OS === "android") {
+    // eslint-disable-next-line import/namespace -- AndroidImportance is re-exported with export *, which the rule cannot follow
     await Notifications.setNotificationChannelAsync(CHANNEL, { name: "یادآوری تولدها", importance: Notifications.AndroidImportance.HIGH, lightColor: "#ce2854" });
   }
   const plan = await api("GET");
@@ -70,13 +71,21 @@ export function openAppUrl(url: string) {
   else WebBrowser.openBrowserAsync(`${WEB_URL}${url}`);
 }
 
-export function useNotificationRoutes() {
+let handled: string | null = null;
+function openResponse(r: Notifications.NotificationResponse | null) {
+  const url = r?.notification.request.content.data?.url;
+  // the same tap is reported again after a reload or re-login: open it once
+  if (typeof url !== "string" || handled === r!.notification.request.identifier + r!.notification.date) return;
+  handled = r!.notification.request.identifier + r!.notification.date;
+  openAppUrl(url);
+}
+
+/** Taps on a reminder: while the app runs, and the one that started it from closed. `ready`: signed in with the screens mounted. */
+export function useNotificationRoutes(ready: boolean) {
   useEffect(() => {
-    if (Platform.OS === "web") return;
-    const sub = Notifications.addNotificationResponseReceivedListener((r) => {
-      const url = r.notification.request.content.data?.url;
-      if (typeof url === "string") openAppUrl(url);
-    });
+    if (Platform.OS === "web" || !ready) return;
+    openResponse(Notifications.getLastNotificationResponse());
+    const sub = Notifications.addNotificationResponseReceivedListener(openResponse);
     return () => sub.remove();
-  }, []);
+  }, [ready]);
 }

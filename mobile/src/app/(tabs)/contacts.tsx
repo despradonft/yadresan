@@ -19,14 +19,14 @@ const FILTERS = {
 
 export default function Contacts() {
   const c = useColors();
-  const { data, error, loading, reload } = useScreenData(() => loadPeople());
+  const { data, error, pulling, refresh } = useScreenData(() => loadPeople());
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<keyof typeof FILTERS>("all");
 
   const list = useMemo(() => {
     if (!data) return [];
-    const s = normalizePersian(q.trim());
-    return data.people.filter((p) => FILTERS[filter](p.next.daysUntil) && (!s || p.item.full_name.includes(s) || p.item.nickname?.includes(s)));
+    const s = normalizePersian(q.trim()).toLowerCase();
+    return data.people.filter((p) => FILTERS[filter](p.next.daysUntil) && (!s || p.item.full_name.toLowerCase().includes(s) || !!p.item.nickname?.toLowerCase().includes(s)));
   }, [data, q, filter]);
   // soonest first, split the way people think about it: this week, this month, later
   const sections = (["week", "month", "later"] as const)
@@ -52,7 +52,7 @@ export default function Contacts() {
         <SectionList
           sections={sections} keyExtractor={(p) => p.item.id} stickySectionHeadersEnabled={false}
           contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: space.xxl * 2 }}
-          refreshControl={<RefreshControl refreshing={loading} onRefresh={reload} tintColor={c.primary} />}
+          refreshControl={<RefreshControl refreshing={pulling} onRefresh={refresh} tintColor={c.primary} />}
           renderSectionHeader={({ section }) => <View style={{ paddingTop: space.lg, paddingBottom: space.sm }}><SectionTitle action={<T size={12} color={c.mutedText}>{fa(section.data.length)} نفر</T>}>{section.title}</SectionTitle></View>}
           // rows of a section join into one rounded group, like the dashboard's lists
           renderItem={({ item: p, index, section }) => {

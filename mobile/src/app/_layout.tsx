@@ -16,7 +16,7 @@ if (Platform.OS === "web" && typeof document !== "undefined") Object.assign(docu
 function Gate() {
   const { session, ready } = useSession();
   const c = useColors();
-  useNotificationRoutes();
+  useNotificationRoutes(ready && !!session);
   // keep the phone's alarms current each time the app opens signed in (asks for permission only in settings)
   const uid = session?.user.id;
   useEffect(() => { if (uid) syncReminders().catch(() => {}); }, [uid]);
