@@ -1,6 +1,6 @@
 import { Link, router } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { BellRing, Cake, ImagePlus, Plus, UserPlus } from "lucide-react-native";
+import { BellRing, Cake, CalendarHeart, ImagePlus, Plus, UserPlus } from "lucide-react-native";
 import { Platform, RefreshControl, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { occasionsAhead } from "@/core/index.ts";
@@ -100,7 +100,7 @@ export default function Dashboard() {
 
             <View style={{ flexDirection: "row", gap: space.sm }}>
               {stats.map((s) => (
-                <Card key={s.l} flat style={{ flex: 1, padding: space.md, gap: 0 }}>
+                <Card key={s.l} flat style={{ flex: 1, padding: space.md, gap: 0, alignItems: "flex-start" }}>
                   <T w="black" size={22}>{fa(s.v)}</T>
                   <T size={12} color={c.mutedText} numberOfLines={1}>{s.l}</T>
                 </Card>
@@ -124,6 +124,9 @@ export default function Dashboard() {
             <Group>
               {occasions.map((o, i) => (
                 <View key={o.occasion.key + o.daysUntil} style={{ flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 54, paddingHorizontal: space.lg, borderTopWidth: i ? 1 : 0, borderColor: c.border }}>
+                  <View style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: c.accent, alignItems: "center", justifyContent: "center" }}>
+                    <CalendarHeart size={17} color={c.accentText} />
+                  </View>
                   <T w="medium" style={{ flex: 1 }} numberOfLines={1}>{o.occasion.fa}</T>
                   <Pill text={o.daysUntil === 0 ? t.common.today : jalaliText(o.date)} tone={o.daysUntil === 0 ? "celebrate" : "muted"} />
                 </View>

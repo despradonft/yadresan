@@ -88,8 +88,8 @@ export default function EditContact() {
         <Section title={t.contacts.birthDate}>
           <Segmented value={f.birth_calendar} onChange={(k) => set("birth_calendar", k)} options={(["jalali", "gregorian"] as const).map((k) => ({ key: k, label: t.calendars[k] }))} />
           <Row style={{ alignItems: "flex-start" }}>
-            <View style={{ flex: 1 }}><Field label={t.contacts.day} value={f.day} onChangeText={(v) => set("day", v)} keyboardType="number-pad" maxLength={2} ltr placeholder={fa(14)} /></View>
-            <View style={{ flex: 1.5 }}><Field label={`${t.contacts.year} (${t.common.optional})`} value={f.year} onChangeText={(v) => set("year", v)} keyboardType="number-pad" maxLength={4} ltr placeholder={f.birth_calendar === "jalali" ? fa(1370) : fa(1991)} /></View>
+            <View style={{ flex: 1 }}><Field label={t.contacts.day} value={fa(f.day)} onChangeText={(v) => set("day", v)} keyboardType="number-pad" maxLength={2} ltr placeholder={fa(14)} /></View>
+            <View style={{ flex: 1.5 }}><Field label={`${t.contacts.year} (${t.common.optional})`} value={fa(f.year)} onChangeText={(v) => set("year", v)} keyboardType="number-pad" maxLength={4} ltr placeholder={f.birth_calendar === "jalali" ? fa(1370) : fa(1991)} /></View>
           </Row>
           <T w="medium" size={13} color={c.mutedText}>{t.contacts.month}</T>
           {/* three equal columns: the twelve months read as a calendar, not a cloud of chips */}
@@ -115,7 +115,7 @@ export default function EditContact() {
         </Section>
 
         <Section title={t.contacts.contactInfo}>
-          <Field icon={Phone} label={`${t.contacts.phone} (${t.common.optional})`} value={f.phone} onChangeText={(v) => set("phone", v)} keyboardType="phone-pad" ltr placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" />
+          <Field icon={Phone} label={`${t.contacts.phone} (${t.common.optional})`} value={fa(f.phone)} onChangeText={(v) => set("phone", v)} keyboardType="phone-pad" ltr placeholder="۰۹۱۲ ۱۲۳ ۴۵۶۷" />
           <Field icon={Gift} label={t.contacts.giftIdeas} value={f.gift_ideas} onChangeText={(v) => set("gift_ideas", v)} multiline maxLength={4000} />
           <Field icon={NotebookPen} label={t.contacts.notes} value={f.notes} onChangeText={(v) => set("notes", v)} multiline maxLength={4000} />
         </Section>

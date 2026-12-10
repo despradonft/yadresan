@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Cake, Gift, ImagePlus, MessageCircle, NotebookPen, Pencil, Phone, Trash2, type LucideIcon } from "lucide-react-native";
 import { Alert, Linking, Platform, Pressable, ScrollView, View } from "react-native";
-import { ageAt, nextBirthday, whatsappLink } from "@/core/index.ts";
+import { ageAt, formatIranMobile, nextBirthday, whatsappLink } from "@/core/index.ts";
 import { formatBirth } from "@/lib/format";
 import * as contacts from "@/services/contacts.service";
 import * as content from "@/services/content.service";
@@ -90,7 +90,7 @@ export default function ContactScreen() {
         <Group>
           <InfoRow label={t.contacts.birthDate} value={`${formatBirth(item, "fa")} (${t.calendars[item.birth_calendar]})`} first />
           <InfoRow label={t.contacts.age} value={age != null ? `${fa(age)} سال` : t.common.none} />
-          {phone && <InfoRow label={t.contacts.phone} value={phone} ltr />}
+          {phone && <InfoRow label={t.contacts.phone} value={fa(formatIranMobile(phone))} ltr />}
         </Group>
       </View>
 
