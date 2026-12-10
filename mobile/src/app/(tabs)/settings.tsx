@@ -36,6 +36,8 @@ export default function Settings() {
     try {
       await settings.updateProfile(supabase, data!.profile.id, { display_name: shownName.trim().slice(0, 100) || null });
       forgetProfile();
+      await reload();
+      setName(null);
       setMsg({ text: t.common.saved, tone: "ok" });
     } catch { setMsg({ text: t.common.error, tone: "error" }); } finally { setBusy(null); }
   }
@@ -65,7 +67,7 @@ export default function Settings() {
         <SectionTitle>{t.settings.profile}</SectionTitle>
         <Card>
           <Field icon={UserRound} label={t.settings.displayName} value={shownName} onChangeText={setName} maxLength={100} />
-          <Button title={t.common.save} variant="secondary" loading={busy === "name"} onPress={saveName} />
+          <Button title={t.common.save} variant="secondary" loading={busy === "name"} disabled={shownName.trim() === (data.profile.display_name ?? "")} onPress={saveName} />
         </Card>
       </View>
 
@@ -85,9 +87,9 @@ export default function Settings() {
       <Notice text={msg?.text} tone={msg?.tone} />
 
       <View style={{ gap: space.sm }}>
-        <SectionTitle>{t.appName}</SectionTitle>
+        <SectionTitle>{`در وب‌سایت ${t.appName}`}</SectionTitle>
         <Group>
-          {WEB_PAGES.map((p, i) => <ListRow key={p.path} first={i === 0} icon={p.icon} label={p.label} onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}${p.path}`)} />)}
+          {WEB_PAGES.map((p, i) => <ListRow key={p.path} first={i === 0} icon={p.icon} label={p.label} external onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}${p.path}`)} />)}
         </Group>
       </View>
 

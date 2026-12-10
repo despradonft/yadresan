@@ -1,5 +1,5 @@
 // House components: Vazirmatn everywhere, one control height, the web app's tokens (theme.ts).
-import { ChevronLeft, type LucideIcon } from "lucide-react-native";
+import { ChevronLeft, ExternalLink, type LucideIcon } from "lucide-react-native";
 import { useEffect, useState, type ComponentRef, type ReactNode, type Ref } from "react";
 import { ActivityIndicator, Animated, Pressable, ScrollView, Text, TextInput, View, type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -137,7 +137,8 @@ export function Segmented<K extends string>({ options, value, onChange }: { opti
 export const Row = ({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) => <View style={[{ flexDirection: "row", alignItems: "center", gap: space.md }, style]}>{children}</View>;
 
 /** A tappable row in a grouped list (settings, links). */
-export function ListRow({ icon: Icon, label, detail, onPress, first, tone }: { icon?: LucideIcon; label: string; detail?: string; onPress: () => void; first?: boolean; tone?: "danger" }) {
+/** `external`: opens the website, so it shows a leave-the-app mark instead of the in-app arrow. */
+export function ListRow({ icon: Icon, label, detail, onPress, first, tone, external }: { icon?: LucideIcon; label: string; detail?: string; onPress: () => void; first?: boolean; tone?: "danger"; external?: boolean }) {
   const c = useColors();
   const fg = tone === "danger" ? c.danger : c.text;
   return (
@@ -150,7 +151,7 @@ export function ListRow({ icon: Icon, label, detail, onPress, first, tone }: { i
       )}
       <T w="medium" color={fg} style={{ flex: 1 }}>{label}</T>
       {detail && <T size={13} color={c.mutedText}>{detail}</T>}
-      {tone !== "danger" && <ChevronLeft color={c.mutedText} size={18} />}
+      {tone !== "danger" && (external ? <ExternalLink color={c.mutedText} size={16} /> : <ChevronLeft color={c.mutedText} size={18} />)}
     </Pressable>
   );
 }

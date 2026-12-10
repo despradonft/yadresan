@@ -8,12 +8,12 @@ import * as contacts from "@/services/contacts.service";
 import * as content from "@/services/content.service";
 import { Avatar } from "~/avatar";
 import { WEB_URL } from "~/lib/config";
-import { daysText, fa, getProfile, jalaliText, today, useScreenData } from "~/lib/data";
+import { fa, getProfile, jalaliText, today, useScreenData, weekday } from "~/lib/data";
 import { t } from "~/lib/i18n";
 import { syncReminders } from "~/lib/reminders";
 import { supabase } from "~/lib/supabase";
 import { radius, space, useColors, useElevation } from "~/theme";
-import { Button, Card, Group, Loading, Notice, Pill, SectionTitle, T } from "~/ui";
+import { Button, Card, Group, Loading, Notice, SectionTitle, T } from "~/ui";
 
 export default function ContactScreen() {
   const c = useColors();
@@ -75,10 +75,9 @@ export default function ContactScreen() {
         </View>
         <View style={{ flex: 1, gap: 2 }}>
           <T size={13} color={c.mutedText}>{t.contacts.nextBirthday}</T>
-          <T w="bold" size={17}>{party ? t.dashboard.isToday : jalaliText(next.date)}</T>
+          <T w="bold" size={17}>{party ? t.dashboard.isToday : `${weekday(next.date)}، ${jalaliText(next.date)}`}</T>
           {next.age != null && <T size={13} color={c.mutedText}>{fa(next.age)} {t.dashboard.turns}</T>}
         </View>
-        {!party && <Pill text={daysText(next.daysUntil)} tone={next.daysUntil <= 7 ? "accent" : "muted"} />}
       </Card>
 
       <View style={{ flexDirection: "row", gap: space.sm }}>
